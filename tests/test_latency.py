@@ -30,13 +30,13 @@ def test_latency_states_default_correctly():
     assert np.all(np.isnan(mod.ti_reactivation[uids]))
 
 
-def _sim_with_forced_latency(control_prob=1.0, n_agents=500, stop=1995):
+def _sim_with_forced_latency(control_prob=1.0, n_agents=500, stop=1995, analyzers=None):
     """A short sim with hpv_control_prob forced high so clearing females
     reliably enter latency instead. Single genotype, no HIV (isolates the
     base latency mechanism from the HIV rel_reactivation effect)."""
     sim = hpv.Sim(n_agents=n_agents, location='nigeria', genotypes=[16],
                   start=1975, stop=stop, dt=1.0, rand_seed=0,
-                  pars=dict(hpv_control_prob=control_prob))
+                  pars=dict(hpv_control_prob=control_prob), analyzers=analyzers)
     sim.run()
     return sim
 
@@ -132,14 +132,14 @@ def test_hiv_shortens_time_to_reactivation():
 def test_to_latent_is_not_a_public_result():
     """to_latent is an internal scheduling flag, so it must not auto-generate
     a result on a genotype or on all_hpv; latent stays the real scaled stock."""
-    sim = _sim_with_forced_latency()
-    mod = sim.diseases.hpv16
+    counts = [] # The number latent at the end of each step
+    sim = _sim_with_forced_latency(analyzers=lambda sim: counts.append(sim.diseases.hpv16.latent.sum()))
     pop_scale = sim.pop_scale
     for res in (sim.results.hpv16, sim.results.all_hpv):
         assert 'n_to_latent' not in res
         assert res.latent.scale is True
         assert res.latent.sum() > 0
-        assert res.latent[-1] == pytest.approx(mod.latent.sum() * pop_scale)
+        assert np.allclose(res.latent[1:], np.array(counts[:-1])*pop_scale) # A stock at each time point is the number at its start, after the step before
 
 
 def test_default_hpv_control_prob_reproduces_pre_latency_results():
