@@ -1,6 +1,13 @@
 All notable changes to the codebase are documented in this file. Changes that may result in differences in model output, or are required in order to run an old parameter set with the current version, are flagged with the term "Regression information".
 
-## Unreleased (Starsim 4)
+## Version 4.0.0 (2026-12-10)
+
+HPVsim now runs on Starsim 4 (`starsim>=4.0.0`; HIV needs `stisim>=2.0.0`).
+
+**Prevalence is right in a scaled sim.** With Starsim 4.0.0, a disease's prevalence counts each agent by the people it stands for, as its count of infections does; before, in a sim with `total_pop=` or `pop_scale=`, it was too small by that scale.
+
+*Regression information*: prevalence results of a scaled sim rise by the scale.
+
 
 **Partnerships, migration, and the products are faster.** `hpv.SexualNetwork` draws participation once per layer, and picks partners by weighted sampling without replacement from one random number per candidate; `hpv.AgeMigration` picks emigrants the same way; `hpv.dx` and `hpv.tx` read their tables once; `HPVTotal` skips its rates in steps with no cancers or cancer deaths. Same distributions, different random numbers.
 

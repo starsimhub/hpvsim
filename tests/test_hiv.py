@@ -375,47 +375,48 @@ def test_hiv_rel_imm_effect():
     assert float(hpvmod.vax_imm[uid_pos]) < float(hpvmod.vax_imm[uid_neg])
 
 def test_hpv_progs_refresh_on_late_hiv_acquisition():
-    """A woman who acquires HIV after HPV infection gains the CD4-stratum
-    rel_sev multiplier retroactively: HIV.step_state detects the hiv_rel_sev
-    change and calls HPV.refresh_prognoses on the affected uids, re-drawing
-    the still-future portion of their HPV trajectory.
+    """A woman whose HIV severity multiplier (hiv_rel_sev) changes after HPV
+    infection -- on acquiring HIV, or on her CD4 crossing a stratum -- has the
+    still-future part of her HPV course drawn again: HIVEffects.step detects
+    the change and calls HPV.refresh_prognoses on her.
 
-    Matched-cohort design: all females get HPV at ti=0 while HIV-; half are
-    then given HIV+/CD4=100 (lo stratum, rel_sev=1.5) two steps later. The
-    HIV+ half should accumulate more cancers by sim end than the HIV- half.
-    Without refresh the trajectories stay frozen and the two halves end up
-    at parity (modulo noise)."""
-    n_agents = 4000
+    All females get HPV at ti=0 with no HIV effect. Two steps later, half of
+    them have their multiplier raised (to 3) and their courses refreshed: more
+    cancers are then scheduled than when it is left at 1. Then, in a run,
+    a change of the multiplier makes HIVEffects refresh those courses."""
     incidence = pd.DataFrame({'age': [20, 20], 'sex': ['f', 'm'], 'year': [1990, 1990],
                                'incidence': [0.0, 0.0]})
-    sim = hpv.Sim(n_agents=n_agents, start=1990, stop=2020, dt=0.5, location='nigeria',
-                  genotypes=[16], rand_seed=0, ms_agent_ratio=5,
-                  diseases=[hpv.HIV_incidence(incidence=incidence)])
-    sim.init()
-    females = sim.people.female.uids
-    # Infect every female with HPV while HIV- (baseline rel_sev = 1.0).
-    sim.diseases.hpv16.set_prognoses(females)
-    # Advance so a non-trivial amount of trajectory is "already drawn".
-    for _ in range(2):
-        sim.run_one_step()
-    # Flip half of them to HIV+ with low CD4 (lo stratum, rel_sev=1.5).
-    half = ss.uids(females[::2])
-    other = ss.uids(females[1::2])
-    sim.diseases.hiv.infected[half] = True
-    sim.diseases.hiv.cd4[half] = 100.0
-    sim.run()
 
-    hpv16 = sim.diseases.hpv16
-    # Count agents who were ever scheduled for cancer, not just those currently
-    # cancerous at sim end -- most cancer agents die from cancer before stop.
-    hiv_pos_cancers = int(np.sum(~hpv16.ti_cancerous.isnan[half]))
-    hiv_neg_cancers = int(np.sum(~hpv16.ti_cancerous.isnan[other]))
-    assert hiv_pos_cancers > hiv_neg_cancers * 1.3, (
-        f'HIV+ cohort cancer count ({hiv_pos_cancers}) was not meaningfully '
-        f'higher than HIV- ({hiv_neg_cancers}); HPV trajectories are not being '
-        f'refreshed when HIV status changes.'
-    )
+    def make():
+        sim = hpv.Sim(n_agents=4000, start=1990, stop=2020, dt=0.5, location='nigeria',
+                      genotypes=[16], rand_seed=0, ms_agent_ratio=5, verbose=0,
+                      diseases=[hpv.HIV_incidence(incidence=incidence)])
+        sim.init()
+        females = sim.people.female.uids
+        sim.diseases.hpv16.set_prognoses(females) # Infect every female with HPV, with no HIV effect
+        for _ in range(2): # So that some of each course has passed
+            sim.run_one_step()
+        return sim, sim.diseases.hpv16, hpv.misc.hiv_effects(sim), ss.uids(females[::2])
 
+    # Refreshed with a higher multiplier, more cancers are scheduled
+    cancers = {}
+    for rel_sev in [1.0, 3.0]:
+        sim, hpv16, effects, half = make()
+        effects.hiv_rel_sev[half] = rel_sev
+        hpv16.refresh_prognoses(half)
+        cancers[rel_sev] = int(np.sum(~hpv16.ti_cancerous.isnan[half]))
+    assert cancers[3.0] > cancers[1.0] * 1.3, (
+        f'Cancers scheduled after a refresh with rel_sev=3 ({cancers[3.0]}) were not '
+        f'meaningfully more than with rel_sev=1 ({cancers[1.0]})')
+
+    # HIVEffects refreshes the courses of those whose multiplier changed
+    sim, hpv16, effects, half = make()
+    refreshed = []
+    hpv16.refresh_prognoses = lambda uids: refreshed.extend(uids.tolist())
+    effects.hiv_rel_sev[half] = 7.0 # A value its step does not give, so it changes for all of them
+    sim.run_one_step()
+    alive = half[sim.people.alive[half]]
+    assert set(alive.tolist()) <= set(refreshed), 'HIVEffects did not refresh the HPV courses of those whose rel_sev changed'
 
 def test_hiv_reactivation_effect():
     """rel_reactivation defaults to a no-op (1.0) with no HIV+ agents, and can

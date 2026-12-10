@@ -248,7 +248,7 @@ class vx(ss.Product):
         """Per-agent all-or-nothing sterilizing draw, scaled per genotype by ``rel_imm``; HIV reduces it"""
         rel_imm_hiv = _hiv_rel_imm_factor(self.sim)
         self.sterilizing.set(p=float(self.pars.sterilizing_p))
-        sterilizing_uids, leaky_uids = self.sterilizing.filter(uids, both=True)
+        sterilizing_uids, leaky_uids = self.sterilizing.split(uids)
         for genotype, rel_imm_g in self.rel_imm.items():
             hpv_mod = find_genotype_module(self.sim, genotype)
             if hpv_mod is None:
