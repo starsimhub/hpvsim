@@ -162,13 +162,17 @@ class HIVEffects(ss.Connector):
         # Only HIV+ agents with CD4 in [0, cd4_upper) get an effect; above that, 1.0.
         hiv_pos = np.asarray(self.hiv.infected[auids], dtype=bool) & ~np.isnan(cd4) & (cd4 < self.pars.cd4_upper)
         is_hi = np.nan_to_num(cd4, nan=1e4) >= self.pars.cd4_threshold
+        rel_sev = self.factor('rel_sev', hiv_pos, is_hi)
+        changed = auids[rel_sev != self.hiv_rel_sev[auids]] # Those whose CD4 stratum (or HIV status) changed, whose HPV courses are drawn again below
         self.hiv_rel_sus[auids] = self.factor('rel_sus', hiv_pos, is_hi)
-        self.hiv_rel_sev[auids] = self.factor('rel_sev', hiv_pos, is_hi)
+        self.hiv_rel_sev[auids] = rel_sev
         self.hiv_rel_imm[auids] = self.factor('rel_imm', hiv_pos, is_hi)
         self.hiv_rel_reactivation[auids] = self.factor('rel_reactivation', hiv_pos, is_hi)
         # Written for all agents; starsim only samples it for susceptibles.
         for m in self.hpv_modules:
             m.rel_sus[auids] = m.rel_sus[auids] * self.hiv_rel_sus[auids]
+            if len(changed):
+                m.refresh_prognoses(changed) # The rest of each infection's course, with the new severity
         return
 
     def init_results(self):
