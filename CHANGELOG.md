@@ -4,11 +4,6 @@ All notable changes to the codebase are documented in this file. Changes that ma
 
 HPVsim now runs on Starsim 4 (`starsim>=4.0.0`; HIV needs `stisim>=2.0.0`).
 
-**Prevalence is right in a scaled sim.** With Starsim 4.0.0, a disease's prevalence counts each agent by the people it stands for, as its count of infections does; before, in a sim with `total_pop=` or `pop_scale=`, it was too small by that scale.
-
-*Regression information*: prevalence results of a scaled sim rise by the scale.
-
-
 **Partnerships, migration, and the products are faster.** `hpv.SexualNetwork` draws participation once per layer, and picks partners by weighted sampling without replacement from one random number per candidate; `hpv.AgeMigration` picks emigrants the same way; `hpv.dx` and `hpv.tx` read their tables once; `HPVTotal` skips its rates in steps with no cancers or cancer deaths. Same distributions, different random numbers.
 
 *Regression information*: seeds no longer reproduce earlier runs. `new_infections` and `cum_infections` are `infection` and `infection.cum`, as for any `ss.Infection`. `cell_imm` is now always a running maximum, as its comment says: before, a woman who had not seroconverted had it replaced at each clearance, which lowers cumulative infections by about 3% and prevalence by about 2%. Seeding now samples sexual debut itself, since Starsim initializes diseases before networks; without it, nobody was seeded.
