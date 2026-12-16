@@ -325,21 +325,22 @@ def plot_age_pyramid(age_pyramid_az, date=None, fig=None):
 
 
 def plot_age_causal_infection(aci, fig=None):
-    """Histograms of age at causal infection / CIN2+ / cancer and the precin /
-    cin / total dwell-time distributions (weight-aware)."""
-    fig = fig or plt.figure(figsize=(10, 7))
+    """Histograms of age at causal infection / CIN2+ / cancer onset / cancer
+    detection and the precin / cin / undetected / total dwell-time
+    distributions (weight-aware)."""
+    fig = fig or plt.figure(figsize=(13, 7))
     w = aci.weights if len(aci.weights) == len(aci.age_cancer) else None
     age_series = [('age_causal', aci.age_causal), ('age_cin', aci.age_cin),
-                  ('age_cancer', aci.age_cancer)]
+                  ('age_onset', aci.age_onset), ('age_cancer', aci.age_cancer)]
     for i, (name, vals) in enumerate(age_series):
-        ax = fig.add_subplot(2, 3, i + 1)
+        ax = fig.add_subplot(2, 4, i + 1)
         vals = np.asarray(vals, dtype=float)
         if len(vals):
             ax.hist(vals, bins=20, weights=w, alpha=0.7)
         ax.set_title(name)
         ax.set_xlabel('Age')
-    for j, state in enumerate(('precin', 'cin', 'total')):
-        ax = fig.add_subplot(2, 3, j + 4)
+    for j, state in enumerate(('precin', 'cin', 'undetected', 'total')):
+        ax = fig.add_subplot(2, 4, j + 5)
         vals = np.asarray(aci.dwelltime[state], dtype=float)
         if len(vals):
             ax.hist(vals, bins=20, weights=w, alpha=0.7, color='#9e1149')

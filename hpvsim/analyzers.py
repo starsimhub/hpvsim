@@ -397,11 +397,12 @@ class age_pyramid(ss.Analyzer):
 
 
 class age_causal_infection(ss.Analyzer):
-    """Age at causal infection / CIN2+ / cancer, and dwell times, per cancer.
+    """Age at causal infection / CIN2+ / cancer onset / cancer detection, and dwell times, per cancer.
 
     For each cervical-cancer DETECTION, back-traces to the age at the causal
-    (current persistent) HPV infection and at CIN2+, and records the dwell
-    times precin (causal->CIN), cin (CIN->cancer detection), and total. This
+    (current persistent) HPV infection, at CIN2+, and at invasive cancer onset,
+    and records the dwell times precin (causal->CIN), cin (CIN->cancer
+    detection), undetected (onset->detection), and total. This
     matches the ``'cancers'`` fitting target — dwell times therefore include
     the ``dur_undetected`` lag between biological cancer onset and clinical
     recognition. Reads live agents on the standard code path: on the grow
@@ -426,17 +427,20 @@ class age_causal_infection(ss.Analyzer):
                            else float(sim.timevec.years[0]))
         self.age_causal = []
         self.age_cin = []
+        self.age_onset = []
         self.age_cancer = []
         self.weights = []
-        self.dwelltime = {k: [] for k in ('precin', 'cin', 'total')}
+        self.dwelltime = {k: [] for k in ('precin', 'cin', 'undetected', 'total')}
 
-    def _record(self, cancer_age, causal_age, cin_age, weight):
+    def _record(self, cancer_age, causal_age, cin_age, onset_age, weight):
         self.age_cancer.extend(cancer_age.tolist())
+        self.age_onset.extend(onset_age.tolist())
         self.age_causal.extend(causal_age.tolist())
         self.age_cin.extend(cin_age.tolist())
         self.weights.extend(weight.tolist())
         self.dwelltime['precin'].extend((cin_age - causal_age).tolist())
         self.dwelltime['cin'].extend((cancer_age - cin_age).tolist())
+        self.dwelltime['undetected'].extend((cancer_age - onset_age).tolist())
         self.dwelltime['total'].extend((cancer_age - causal_age).tolist())
 
     def step(self):
@@ -458,16 +462,19 @@ class age_causal_infection(ss.Analyzer):
                 continue
             ti_inf = m.ti_infected[new]
             ti_cin = m.ti_cin[new]
-            ok = np.isfinite(ti_inf) & np.isfinite(ti_cin)
-            new, ti_inf, ti_cin = new[ok], ti_inf[ok], ti_cin[ok]
+            ti_onset = m.ti_cancerous[new]
+            ok = np.isfinite(ti_inf) & np.isfinite(ti_cin) & np.isfinite(ti_onset)
+            new, ti_inf, ti_cin, ti_onset = new[ok], ti_inf[ok], ti_cin[ok], ti_onset[ok]
             cur = people.age[new]
             w = people.scale[new] if scale is not None else np.ones(len(new))
-            self._record(cur, cur - (ti - ti_inf) * dt, cur - (ti - ti_cin) * dt, w)
+            self._record(cur, cur - (ti - ti_inf) * dt, cur - (ti - ti_cin) * dt,
+                         cur - (ti - ti_onset) * dt, w)
 
     def finalize(self):
         super().finalize()
         self.age_causal = np.array(self.age_causal)
         self.age_cin = np.array(self.age_cin)
+        self.age_onset = np.array(self.age_onset)
         self.age_cancer = np.array(self.age_cancer)
         # * pop_scale so weights.sum() is a real-population cancer count.
         pop_scale = self.sim.pop_scale

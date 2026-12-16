@@ -143,8 +143,8 @@ def test_analyzer_plot_methods_return_figures(rich_sim):
     f3 = rich_sim.analyzers['dalys'].plot()
     for f in (f1, f2, f3):
         assert f is not None and len(f.axes) >= 1
-    # age_causal_infection.plot() shows 3 age + 3 dwell-time panels.
-    assert len(f2.axes) == 6
+    # age_causal_infection.plot() shows 4 age + 4 dwell-time panels.
+    assert len(f2.axes) == 8
     # Pyramid sign convention: male bars drawn on the left (negative width).
     assert min(p.get_width() for p in f1.axes[0].patches) < 0
     plt.close('all')
