@@ -232,15 +232,22 @@ class HPV(ss.AgentDisease):
         self._latent_bern = ss.bernoulli(p=0.5)
         self._reactivation_bern = ss.bernoulli(p=0.5)
         # Separate RNG streams so growing fine agents doesn't perturb real agents' draws.
-        # .years keeps these unitless: .rvs() returns years, not timesteps.
-        def _yr(v):
-            return v.years if hasattr(v, 'years') else v
-        pc = self.pars.dur_precin.pars
-        cn = self.pars.dur_cin.pars
-        self._extra_dur_precin = ss.lognormal(mean=_yr(pc['mean']), std=_yr(pc['std']))
-        self._extra_dur_cin = ss.lognormal(mean=_yr(cn['mean']), std=_yr(cn['std']))
+        # Unitless (.rvs() returns years); mean/std are synced from the live
+        # dur_precin/dur_cin pars at each use, see _sync_extra_durs().
+        self._extra_dur_precin = ss.lognormal()
+        self._extra_dur_cin = ss.lognormal()
+        self._sync_extra_durs()
         self._extra_cin_unif = ss.random()
         self._extra_cancer_unif = ss.random()
+        return
+
+    def _sync_extra_durs(self):
+        """Copy the live dur_precin/dur_cin mean/std (in years) onto the extra-trajectory dists."""
+        def _yr(v):
+            return v.years if hasattr(v, 'years') else v
+        for extra, live in ((self._extra_dur_precin, self.pars.dur_precin),
+                            (self._extra_dur_cin, self.pars.dur_cin)):
+            extra.set(mean=_yr(live.pars['mean']), std=_yr(live.pars['std']))
         return
 
     def _validate_duration_units(self):
@@ -709,7 +716,7 @@ class HPV(ss.AgentDisease):
         cancer-bound trajectory written). No-op at ms_agent_ratio<=1.
 
         Units: the extra-trajectory dists (``_extra_dur_precin``/``_extra_dur_cin``)
-        are built unitless from the live dists' year-parameterized mean/std, so
+        are synced unitless from the live dists' year-parameterized mean/std, so
         ``.rvs`` returns YEARS and ``compute_severity`` receives YEARS directly.
         Scheduling via ``_randround`` needs STEPS, so durations are divided by
         ``dt_yr`` first. ``p.dur_cancer.rvs`` returns STEPS already, so it is
@@ -724,6 +731,7 @@ class HPV(ss.AgentDisease):
         n = len(cin_uids)
         if ratio <= 1 or n == 0:
             return
+        self._sync_extra_durs() # Pars may have changed since the last call
         p = self.pars
         ppl = self.sim.people
         ti = self.ti + 1 # The course starts at the next step, as in set_prognoses()

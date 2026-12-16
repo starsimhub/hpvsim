@@ -354,3 +354,21 @@ def test_per_genotype_prevalence_ratio1_unchanged(ratio1_sim):
             f'stored_prev*n_alive_sw={back_calc_numerator:.4f}, '
             f'n_infected_sw={n_infected_sw:.4f}'
         )
+
+
+def test_extra_trajectories_follow_live_dur_cin():
+    """dur_cin changed after init (e.g. by calibration or an intervention) reaches
+    the extra trajectories, not just the real agents. Mean 20y, std 1y (vs the
+    default median of ~1y), and age_risk only lengthens it, so every grown fine
+    agent's CIN duration is long."""
+    sim = hpv.Sim(n_agents=2000, start=2000, stop=2010, dt=1.0, genotypes=['hpv16'],
+                  ms_agent_ratio=10, rand_seed=1)
+    sim.init()
+    d = sim.diseases.hpv16
+    d.pars.dur_cin.set(mean=ss.years(20), std=ss.years(1))
+    sim.run()
+    uids = sim.people.auids
+    new = np.asarray(sim.people.fine[uids], dtype=bool) & (d.ti_infected[uids] >= 1)
+    assert new.sum() > 10, 'too few fine agents grown after init to test'
+    dur_cin_yrs = (d.ti_cancerous[uids] - d.ti_cin[uids])[new] * 1.0
+    assert np.min(dur_cin_yrs) >= 15, f'extra trajectories ignored the live dur_cin: {np.median(dur_cin_yrs)=}'
