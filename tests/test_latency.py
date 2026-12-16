@@ -108,7 +108,7 @@ def test_reactivations_are_not_double_counted_as_new_infections():
 
 def test_hiv_shortens_time_to_reactivation():
     """HIV+ agents (rel_reactivation forced high) reactivate faster than HIV-."""
-    sim = hpv.Sim(n_agents=1000, location='nigeria', genotypes=[16],
+    sim = hpv.Sim(n_agents=3000, location='nigeria', genotypes=[16],
                   start=1975, stop=2000, dt=0.5, rand_seed=0,
                   pars=dict(hpv_control_prob=1.0, hpv_reactivation=ss.probperyear(0.1)),
                   diseases=[hpv.HIV_transmit(beta_m2f=0.02, rel_beta_f2m=1.0)],
@@ -119,9 +119,11 @@ def test_hiv_shortens_time_to_reactivation():
     uids = sim.people.auids
     reactivated = uids[~np.isnan(hpvmod.ti_reactivation[uids])]
     assert len(reactivated) > 0
-    hiv_infected = np.asarray(hivmod.infected[reactivated], dtype=bool)
+    # HIV status when latency began, not at the end of the sim (later HIV infections would dilute the groups)
+    ti_hiv = np.asarray(hivmod.ti_infected[reactivated])
+    hiv_infected = np.asarray(hivmod.infected[reactivated], dtype=bool) & (ti_hiv <= np.asarray(hpvmod.ti_latent[reactivated]))
     hiv_pos_reactivated = reactivated[hiv_infected]
-    hiv_neg_reactivated = reactivated[~hiv_infected]
+    hiv_neg_reactivated = reactivated[~np.asarray(hivmod.infected[reactivated], dtype=bool)]
     # Group means only: a 20x hazard isn't a per-agent guarantee.
     if len(hiv_pos_reactivated) > 3 and len(hiv_neg_reactivated) > 3:
         dur = lambda uids: np.asarray(hpvmod.ti_reactivation[uids] - hpvmod.ti_latent[uids])
