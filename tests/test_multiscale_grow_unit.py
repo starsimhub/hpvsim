@@ -372,3 +372,19 @@ def test_extra_trajectories_follow_live_dur_cin():
     assert new.sum() > 10, 'too few fine agents grown after init to test'
     dur_cin_yrs = (d.ti_cancerous[uids] - d.ti_cin[uids])[new] * 1.0
     assert np.min(dur_cin_yrs) >= 15, f'extra trajectories ignored the live dur_cin: {np.median(dur_cin_yrs)=}'
+
+
+def test_extra_trajectories_use_any_dur_cin_dist():
+    """A non-lognormal dur_cin reaches the extra trajectories with its own shape:
+    with dur_cin uniform on 20-21 years (and age_risk only lengthening it), every
+    grown fine agent's CIN duration is at least 20 years."""
+    dur_cin = ss.uniform(low=ss.years(20), high=ss.years(21))
+    sim = hpv.Sim(n_agents=2000, start=2000, stop=2010, dt=0.5, genotypes=['hpv16'],
+                  ms_agent_ratio=10, rand_seed=1, hpv16=dict(dur_cin=dur_cin))
+    sim.run()
+    d = sim.diseases.hpv16
+    uids = sim.people.auids
+    new = np.asarray(sim.people.fine[uids], dtype=bool) & (d.ti_infected[uids] >= 1)
+    assert new.sum() > 10, 'too few fine agents grown to test'
+    dur_cin_yrs = (d.ti_cancerous[uids] - d.ti_cin[uids])[new] * 0.5
+    assert np.min(dur_cin_yrs) >= 20, f'extra trajectories ignored the dur_cin dist: {np.min(dur_cin_yrs)=}'
