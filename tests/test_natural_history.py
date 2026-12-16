@@ -403,3 +403,20 @@ def test_cancer_detection_delay():
     mid = len(cnu) // 2
     assert cnu[mid] > cnc[mid], 'onset must lead detection mid-sim under a 5-yr delay'
     assert cnu[-1] >= cnc[-1], 'end-of-sim onsets should upper-bound detections'
+
+
+def test_cancer_death_follows_detection():
+    """dur_cancer is survival after detection: with a detection lag (10 y)
+    much longer than dur_cancer (2 y), no woman dies of cancer before she is
+    detected, so cumulative cancer deaths never exceed cumulative detected
+    cancers. Run with multiscale so the grow path is covered too."""
+    sim = hpv.Sim(n_agents=5000, location='nigeria', start=2000, stop=2040, dt=1.0,
+                  rand_seed=0, ms_agent_ratio=5,
+                  hpv16=dict(dur_undetected=ss.constant(ss.years(10)),
+                             dur_cancer=ss.constant(ss.years(2))))
+    sim.run()
+    r = sim.results.hpv16
+    deaths = np.cumsum(np.asarray(r.new_cancer_deaths))
+    detected = np.cumsum(np.asarray(r.new_cancers))
+    assert deaths[-1] > 0, 'no cancer deaths -- test is vacuous'
+    assert (deaths <= detected + 1e-9).all(), 'cancer deaths occurred before detection'

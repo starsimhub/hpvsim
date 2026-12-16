@@ -419,7 +419,8 @@ class HPV(ss.AgentDisease):
             Non-CIN agents clear after dur_precin.
           - For CIN agents, P(cancer) = compute_severity(dur_cin, cancer_fn).
             Non-cancer agents clear after dur_precin + dur_cin.
-          - Cancer agents get ti_cancerous and ti_dead_cancer scheduled; the
+          - Cancer agents get ti_cancerous, ti_cancer_detection (onset +
+            dur_undetected) and ti_dead_cancer (detection + dur_cancer) scheduled; the
             CIN -> cancerous transition and request_death fire from step_state.
 
         Initial seeding (``init_post -> infect``) flows through here too, so
@@ -567,9 +568,10 @@ class HPV(ss.AgentDisease):
                     dur_undetected, cancer_uids, self._round_detection_bern,
                 )
             )
+            # Survival after detection, so cancer death never precedes detection.
             dur_cancer = p.dur_cancer.rvs(cancer_uids)
             self.ti_dead_cancer[cancer_uids] = (
-                self.ti_cancerous[cancer_uids] + self._randround(
+                self.ti_cancer_detection[cancer_uids] + self._randround(
                     dur_cancer, cancer_uids, self._round_dead_bern,
                 )
             )
@@ -630,9 +632,10 @@ class HPV(ss.AgentDisease):
                     dur_undetected, cancer_uids, self._round_detection_bern,
                 )
             )
+            # Survival after detection, so cancer death never precedes detection.
             dur_cancer = p.dur_cancer.rvs(cancer_uids)
             self.ti_dead_cancer[cancer_uids] = (
-                self.ti_cancerous[cancer_uids] + self._randround(
+                self.ti_cancer_detection[cancer_uids] + self._randround(
                     dur_cancer, cancer_uids, self._round_dead_bern,
                 )
             )
@@ -800,7 +803,7 @@ class HPV(ss.AgentDisease):
         self.ti_cancer_detection[new_uids] = ti_canc + self._randround(
             dur_undetected, new_uids, self._round_detection_bern)
         dur_cancer = p.dur_cancer.rvs(new_uids)  # steps (module dist)
-        self.ti_dead_cancer[new_uids] = ti_canc + self._randround(
+        self.ti_dead_cancer[new_uids] = self.ti_cancer_detection[new_uids] + self._randround(
             dur_cancer, new_uids, self._round_dead_bern)
         return
 
@@ -943,9 +946,8 @@ class HPV(ss.AgentDisease):
 
         # --- 3. CIN -> cancerous (no longer infectious, no longer re-infectable) ---
         # Cancer body flips at onset; detection is a separate transition in step 4,
-        # so a screening-lag scenario (dur_undetected>0) can defer new_cancers
-        # without changing biology (transmission, death schedule, cross-genotype
-        # cancellation, or the age-at-cancer aggregator).
+        # so a detection lag (dur_undetected>0) defers new_cancers and, since
+        # dur_cancer is survival after detection, cancer death.
         to_cancerous = (self.cin & ~self.cancerous & (self.ti_cancerous <= ti)).uids
         if len(to_cancerous):
             self.cin[to_cancerous] = False

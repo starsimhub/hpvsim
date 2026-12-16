@@ -62,6 +62,7 @@ class SimPars(ss.SimPars):
 
 
 # Per-genotype natural-history defaults; durations are (mean, std) in years.
+# dur_cancer is survival after cancer detection (death = detection + dur_cancer).
 _GENOTYPE_DEFAULTS = {
     'hpv16': dict(
         beta=0.25,
