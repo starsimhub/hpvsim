@@ -28,6 +28,7 @@ import sciris as sc
 import starsim as ss
 
 from . import misc
+from .network import SexualNetwork, init_network_states, is_mf_network
 from .parameters import genotype_aliases, get_genotype_pars
 from .seeding import _make_init_prev_fn
 from .utils import compute_severity
@@ -74,6 +75,22 @@ def _clone_agents(sim, src_uids, new_uids):
     for name, val in _RESET_ON_CLONE.items():
         if name in ppl.states:
             ppl.states[name][new_uids] = val
+    return
+
+
+def _exclude_from_networks(sim, uids):
+    """Keep agents (multiscale fine agents) out of every network's partnerships, whatever the network.
+
+    ``hpv.SexualNetwork`` excludes them itself (see ``SexualNetwork.active()``). Other networks with a ``debut``
+    state (``ss.SexualNet``, STIsim's networks) only partner agents past it, so a debut that is never reached
+    excludes them; their states are drawn first if needed, so drawing them later does not overwrite it. A
+    network without a ``debut`` state is not affected.
+    """
+    for net in sim.networks.values():
+        if isinstance(net, SexualNetwork) or not isinstance(getattr(net, 'debut', None), ss.Arr):
+            continue
+        init_network_states(net)
+        net.debut[uids] = np.inf
     return
 
 
@@ -317,9 +334,14 @@ class HPV(ss.AgentDisease):
 
     def route_betas(self):
         """Expand a scalar pars.beta via rel_beta/transf2m/transm2f. An explicit dict pars.beta is passed
-        through unchanged. A bare (unattached) module has no self.sim to
-        validate networks against, so skip super() and expand/pass-through
-        directly."""
+        through unchanged.
+
+        The scalar is routed to every network between men and women (see ``is_mf_network``) by the sex of
+        each partner, so it does not matter which partner is ``p1``. Mother-to-child networks get 0. Any other
+        network (e.g. ``ss.RandomNet``, or one between men) raises: give beta as a dict by network instead.
+
+        A bare (unattached) module has no self.sim to validate networks against, so skip super() and
+        expand/pass-through directly."""
         beta = self.pars.beta
         if self.sim is None:
             if sc.isnumber(beta):
@@ -328,17 +350,24 @@ class HPV(ss.AgentDisease):
                     base * self.pars.transf2m, base * self.pars.transm2f, self.genotype,
                 )}
             return dict(beta)
-        betamap = super().route_betas()
-        if sc.isnumber(beta):
-            base = beta * self.pars.rel_beta
-            for net in betamap:
-                if net == 'sexualnetwork':
-                    betamap[net] = _clip_beta(
-                        base * self.pars.transf2m, base * self.pars.transm2f, self.genotype,
-                    )
-                else:
-                    betamap[net] = [0.0, 0.0]
-        return betamap
+        if not sc.isnumber(beta):
+            return super().route_betas()
+        base = beta * self.pars.rel_beta
+        f2m, m2f = _clip_beta(base * self.pars.transf2m, base * self.pars.transm2f, self.genotype)
+        betas = {}
+        for name, net in self.sim.networks.items():
+            if isinstance(net, SexualNetwork):
+                betas[name] = [f2m, m2f] # Women are p1
+            elif is_mf_network(net):
+                betas[name] = ss.peract(m2f=m2f, f2m=f2m) # Resolved by the sex of each partner
+            elif getattr(net, 'one_way', False):
+                betas[name] = 0.0
+            else:
+                errormsg = (f'HPV[{self.genotype}] has a scalar beta, which is routed only to networks between men and women, '
+                            f'but network "{name}" ({type(net).__name__}) is not one; give beta as a dict by network, '
+                            f'e.g. beta={{"{name}": 0.0, ...}}')
+                raise ValueError(errormsg)
+        return self.engine.code_betas(betas)
 
     def _hiv_effects(self):
         """HIV's effects on HPV (``hpv.HIVEffects``) in the sim, if any (None when no HIV)."""
@@ -792,6 +821,7 @@ class HPV(ss.AgentDisease):
         # Fine-agent identity.
         ppl.fine[new_uids] = True
         ppl.scale[new_uids] = cancer_scale
+        _exclude_from_networks(self.sim, new_uids)
 
         # This genotype's fresh cancer-bound trajectory (overwrites cloned).
         self.susceptible[new_uids] = False
