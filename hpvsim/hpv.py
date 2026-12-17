@@ -232,22 +232,29 @@ class HPV(ss.AgentDisease):
         self._latent_bern = ss.bernoulli(p=0.5)
         self._reactivation_bern = ss.bernoulli(p=0.5)
         # Separate RNG streams so growing fine agents doesn't perturb real agents' draws.
-        # Unitless (.rvs() returns years); mean/std are synced from the live
-        # dur_precin/dur_cin pars at each use, see _sync_extra_durs().
-        self._extra_dur_precin = ss.lognormal()
-        self._extra_dur_cin = ss.lognormal()
-        self._sync_extra_durs()
+        # Copies of the live dur_precin/dur_cin, made in init_pre() and kept in
+        # sync at each use, see _sync_extra_durs().
+        self._extra_dur_precin = None
+        self._extra_dur_cin = None
         self._extra_cin_unif = ss.random()
         self._extra_cancer_unif = ss.random()
         return
 
+    def init_pre(self, sim):
+        # Same type and pars as the live dists (whatever they are by now), own RNG streams
+        self._extra_dur_precin = sc.dcp(self.pars.dur_precin)
+        self._extra_dur_cin = sc.dcp(self.pars.dur_cin)
+        super().init_pre(sim)
+        return
+
     def _sync_extra_durs(self):
-        """Copy the live dur_precin/dur_cin mean/std (in years) onto the extra-trajectory dists."""
-        def _yr(v):
-            return v.years if hasattr(v, 'years') else v
+        """Copy the live dur_precin/dur_cin pars onto the extra-trajectory dists."""
         for extra, live in ((self._extra_dur_precin, self.pars.dur_precin),
                             (self._extra_dur_cin, self.pars.dur_cin)):
-            extra.set(mean=_yr(live.pars['mean']), std=_yr(live.pars['std']))
+            if type(extra) is not type(live):
+                errormsg = f'{self.name}: the type of dur_precin/dur_cin cannot change after initialization ({type(extra).__name__} to {type(live).__name__}); use .set() to change its parameters'
+                raise TypeError(errormsg)
+            extra.set(**live.pars)
         return
 
     def _validate_duration_units(self):
@@ -258,8 +265,7 @@ class HPV(ss.AgentDisease):
         unit-less value (e.g. ``ss.lognormal(mean=3, std=9)``) is treated as
         timesteps and, at ``dt<1``, makes the infectious period ~``1/dt`` too
         short — the epidemic silently collapses. Only the public module duration
-        pars are checked (the private ``_extra_dur_*`` dists are intentionally
-        unit-less for the grow multiscale path).
+        pars are checked (the private ``_extra_dur_*`` dists are copies of them).
         """
         for key in ('dur_precin', 'dur_cin', 'dur_cancer', 'dur_undetected',
                     'dur_inf_male'):
@@ -716,13 +722,13 @@ class HPV(ss.AgentDisease):
         cancer-bound trajectory written). No-op at ms_agent_ratio<=1.
 
         Units: the extra-trajectory dists (``_extra_dur_precin``/``_extra_dur_cin``)
-        are synced unitless from the live dists' year-parameterized mean/std, so
-        ``.rvs`` returns YEARS and ``compute_severity`` receives YEARS directly.
+        are copies of the live dists, so like them ``.rvs`` returns STEPS; they
+        are multiplied by ``dt_yr`` to give YEARS for ``compute_severity``.
         Scheduling via ``_randround`` needs STEPS, so durations are divided by
-        ``dt_yr`` first. ``p.dur_cancer.rvs`` returns STEPS already, so it is
+        ``dt_yr`` again. ``p.dur_cancer.rvs`` returns STEPS already, so it is
         passed to ``_randround`` unscaled (matches the base path in set_prognoses).
 
-        RNG: the extra draws come from dedicated dists registered in __init__ —
+        RNG: the extra draws come from dedicated dists made in init_pre() —
         SEPARATE streams from the live natural-history dists, so growing fine
         agents never perturbs the real agents' draws (keeps ratio==1 bit-identical
         and incidence flat across ratios). Drawn by size (non-CRN).
@@ -748,9 +754,9 @@ class HPV(ss.AgentDisease):
         sevimm = sev_imm_cin[:, None] * np.ones(size)
 
         # age_risk-modified extra dur_cin (years).
-        extra_dur_cin = self._extra_dur_cin.rvs(size) * amod
-        # CIN-conditional (length-biased) extra dur_precin: rejection-sample.
-        extra_dur_precin = self._extra_dur_precin.rvs(size) * (1.0 - sevimm)
+        extra_dur_cin = self._extra_dur_cin.rvs(size) * dt_yr * amod
+        # CIN-conditional (length-biased) extra dur_precin (years): rejection-sample.
+        extra_dur_precin = self._extra_dur_precin.rvs(size) * dt_yr * (1.0 - sevimm)
         pending = np.ones(size, dtype=bool)
         for _ in range(64):
             if not pending.any():
@@ -760,7 +766,7 @@ class HPV(ss.AgentDisease):
             pending &= ~passed
             if pending.any():
                 redraw = self._extra_dur_precin.rvs(int(pending.sum())) \
-                    * (1.0 - sevimm[pending])
+                    * dt_yr * (1.0 - sevimm[pending])
                 extra_dur_precin[pending] = redraw
 
         # CIN -> cancer for every extra (all are CIN now).
