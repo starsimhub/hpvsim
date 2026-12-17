@@ -14,10 +14,36 @@ holds each row's male age-band label. See ``_add_pairs_for_layer``, which
 takes the female bin's column and indexes it by male bin.
 """
 
+import sys
 import numpy as np
 import starsim as ss
 
 from .parameters import NETWORK_LAYERS, NetworkPars
+
+
+def is_mf_network(net):
+    """Whether a network has partnerships between men and women (its ``sides`` are male and female), as
+    ``hpv.SexualNetwork``, ``ss.SexualNet`` and STIsim's sexual networks do, whichever partner is ``p1``"""
+    sides = getattr(net, 'sides', None) or {}
+    return sorted(sides.values()) == ['female', 'male'] and not getattr(net, 'one_way', False)
+
+
+def init_network_states(net):
+    """Draw a network's per-agent states (e.g. debut) if the network is not initialized yet.
+
+    Diseases are initialized before networks, so code that needs these states while seeding (or growing
+    multiscale agents at seeding) calls this first. STIsim's networks provide ``init_post()`` for this (it runs
+    once); other networks draw them in ``set_network_states()``, only for agents who have none.
+    """
+    if getattr(net, 'initialized', True):
+        return
+    sti = sys.modules.get('stisim') # Optional dependency: loaded if the network is one of its own
+    if sti is not None and isinstance(net, sti.BaseNetwork):
+        net.init_post()
+    elif hasattr(net, 'set_network_states'):
+        net.set_network_states()
+    return
+
 
 # Runtime layer keys → NetworkPars suffix.
 _LAYER_SUFFIX = {'m': 'marital', 'c': 'casual'}
