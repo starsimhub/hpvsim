@@ -1,27 +1,28 @@
 name: Release HPVsim
 
 # Runs when a merge to main changes hpvsim/version.py. If that version has no
-# release yet: publishes to PyPI, then creates the GitHub release with the
-# installers attached. Done in one workflow because releases created with
-# GITHUB_TOKEN don't trigger other workflows. Keep this filename: PyPI's
-# trusted publisher is tied to it.
+# release yet: runs the tests and builds the docs, and only if both pass,
+# publishes to PyPI, then creates the GitHub release with the installers
+# attached. Done in one workflow because releases created with GITHUB_TOKEN
+# don't trigger other workflows. Keep this filename: PyPI's trusted publisher
+# is tied to it.
 on:
   push:
     branches: [main]
     paths: [hpvsim/version.py]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  release:
+  check:
+    name: Check for existing release
     runs-on: ubuntu-latest
-
-    permissions:
-      id-token: write
-      contents: write
-
-    environment:
-      name: pypi
-      url: https://pypi.org/project/hpvsim/
+    outputs:
+      new: ${{ steps.version.outputs.new }}
+      version: ${{ steps.version.outputs.version }}
+      anchor: ${{ steps.version.outputs.anchor }}
 
     steps:
       - name: Check out repository
@@ -42,30 +43,56 @@ jobs:
             echo "new=true" >> "$GITHUB_OUTPUT"
           fi
 
+  tests:
+    name: Tests
+    needs: check
+    if: needs.check.outputs.new == 'true'
+    uses: ./.github/workflows/tests.yaml
+
+  docs:
+    name: Docs
+    needs: check
+    if: needs.check.outputs.new == 'true'
+    uses: ./.github/workflows/test_docs.yaml
+
+  release:
+    name: Publish and release
+    needs: [check, tests, docs] # Never publish unless the tests pass and the docs build
+    if: needs.check.outputs.new == 'true'
+    runs-on: ubuntu-latest
+
+    permissions:
+      id-token: write
+      contents: write
+
+    environment:
+      name: pypi
+      url: https://pypi.org/project/hpvsim/
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
       - name: Set up Python
-        if: steps.version.outputs.new == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.x'
 
       - name: Build sdist and wheel
-        if: steps.version.outputs.new == 'true'
         run: |
           python -m pip install build
           python -m build
 
       - name: Publish to PyPI
-        if: steps.version.outputs.new == 'true'
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           skip-existing: true
 
       - name: Create GitHub release with installers
-        if: steps.version.outputs.new == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
-          ANCHOR: ${{ steps.version.outputs.anchor }}
+          VERSION: ${{ needs.check.outputs.version }}
+          ANCHOR: ${{ needs.check.outputs.anchor }}
         run: |
           gh release create "v$VERSION" install/install.bat install/install.sh \
             --target "$GITHUB_SHA" --title "HPVsim $VERSION" \

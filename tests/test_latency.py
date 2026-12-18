@@ -107,26 +107,21 @@ def test_reactivations_are_not_double_counted_as_new_infections():
 
 
 def test_hiv_shortens_time_to_reactivation():
-    """HIV+ agents (rel_reactivation forced high) reactivate faster than HIV-."""
-    sim = hpv.Sim(n_agents=1000, location='nigeria', genotypes=[16],
-                  start=1975, stop=2000, dt=0.5, rand_seed=0,
-                  pars=dict(hpv_control_prob=1.0, hpv_reactivation=ss.probperyear(0.1)),
-                  diseases=[hpv.HIV_transmit(beta_m2f=0.02, rel_beta_f2m=1.0)],
-                  connectors=[hpv.HIVEffects(rel_reactivation_lo=20.0, rel_reactivation_hi=20.0)])
-    sim.run()
-    hpvmod = sim.diseases.hpv16
-    hivmod = sim.diseases.hiv
-    uids = sim.people.auids
-    reactivated = uids[~np.isnan(hpvmod.ti_reactivation[uids])]
-    assert len(reactivated) > 0
-    hiv_infected = np.asarray(hivmod.infected[reactivated], dtype=bool)
-    hiv_pos_reactivated = reactivated[hiv_infected]
-    hiv_neg_reactivated = reactivated[~hiv_infected]
-    # Group means only: a 20x hazard isn't a per-agent guarantee.
-    if len(hiv_pos_reactivated) > 3 and len(hiv_neg_reactivated) > 3:
-        dur = lambda uids: np.asarray(hpvmod.ti_reactivation[uids] - hpvmod.ti_latent[uids])
-        waits = [dur(uids)[dur(uids) >= 0].mean() for uids in (hiv_pos_reactivated, hiv_neg_reactivated)] # Not those latent again since
-        assert waits[0] < waits[1]
+    """HIV raising the reactivation hazard (20x here) means more reactivations than the same sim without that effect.
+
+    Compared as two sims rather than HIV+ vs HIV- agents in one: too few agents get HIV before their latency
+    begins for the waits of the two groups to differ reliably (they did not, for some seeds)."""
+    def n_reactivated(rel):
+        sim = hpv.Sim(n_agents=1000, location='nigeria', genotypes=[16],
+                      start=1975, stop=2000, dt=0.5, rand_seed=0, verbose=0,
+                      pars=dict(hpv_control_prob=1.0, hpv_reactivation=ss.probperyear(0.1)),
+                      diseases=[hpv.HIV_transmit(beta_m2f=0.02, rel_beta_f2m=1.0)],
+                      connectors=[hpv.HIVEffects(rel_reactivation_lo=rel, rel_reactivation_hi=rel)])
+        sim.run()
+        return np.isfinite(sim.diseases.hpv16.ti_reactivation.raw).sum()
+    without, with_hiv = n_reactivated(1.0), n_reactivated(20.0)
+    assert without > 0
+    assert with_hiv > 1.3 * without, f'{with_hiv=} reactivations vs {without=}' # 1.8-2.4x across seeds 0-7
 
 
 def test_to_latent_is_not_a_public_result():

@@ -10,7 +10,6 @@ Published documentation lives at [https://docs.hpvsim.org](https://docs.hpvsim.o
    pip install -e ..
    pip install -r requirements.txt
    quarto add machow/quartodoc --no-prompt
-   hpvsim-download-data
    ```
 
 2. From this directory, render the site:
@@ -27,4 +26,4 @@ Published documentation lives at [https://docs.hpvsim.org](https://docs.hpvsim.o
    quarto preview
    ```
 
-Notebooks under `tutorials/` are executed during render when Quarto’s execute settings allow it; ensure data are downloaded first.
+Notebooks under `tutorials/` are executed during render when Quarto’s execute settings allow it.

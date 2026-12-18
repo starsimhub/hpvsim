@@ -34,7 +34,7 @@ PER-TIMESTEP vs ANNUAL.  v2 calibrates the probability-like network params in
 to *annual* before building the network
 (``run_sim._to_annual_prob``: ``annual = 1 - (1 - p)**(1/dt)``).  v3's
 ``SexualNetwork`` wraps ``layer_probs``/``cross_layer`` in ``ss.prob(.., annual)``
-(see ``hpvsim/data/country._shape_network_pars``), so this module supplies the ANNUAL
+(see ``hpvsim.parameters.NetworkPars``), so this module supplies the ANNUAL
 forms.  ``beta``, ``partners`` (counts), genotype durations, and ``sev_dist`` are
 NOT rate-converted.
 
@@ -43,9 +43,9 @@ except ``hi5.cin_fn.k`` (0.2 vs 0.24) and ``ohr.cin_fn.k`` (0.2 vs 0.14); the
 directional scalars (``transf2m=1.0``, ``transm2f=3.69``) and base ``beta=0.25``
 also match v2's defaults.  So the genotype port is: set base ``beta=0.12`` and
 fix the two ``cin_fn.k`` (and the duplicate ``cancer_fn.k``).  The HIV effect
-strengths differ from the generic ``hpv.HIV`` defaults and are supplied via
-``pars=effects_to_hiv_pars(RWANDA_HIV_EFFECTS)`` on the HIV disease itself;
-the severity-scaler location via ``CrossImmunity(rel_sev_loc=0.87)``.
+strengths differ from the ``hpv.HIVEffects`` defaults and are supplied via
+``hpv.HIVEffects(**effects_to_hiv_pars(RWANDA_HIV_EFFECTS))``; the
+severity-scaler location via ``CrossImmunity(rel_sev=ss.normal(mean=0.87, std=0.2))``.
 """
 
 from pathlib import Path
@@ -56,8 +56,7 @@ import stisim as sti
 
 import hpvsim as hpv
 from hpvsim.cross_genotype import CrossImmunity
-from hpvsim.data.country import _network_pars
-from hpvsim.parameters import get_genotype_pars
+from hpvsim.parameters import NetworkPars, get_genotype_pars
 
 GENOTYPES = [16, 18, 'hi5', 'ohr']
 _GENO_KEYS = ['hpv16', 'hpv18', 'hi5', 'ohr']
@@ -120,8 +119,7 @@ RWANDA_HIV_EFFECTS = {
 
 def effects_to_hiv_pars(effects):
     """Convert the {effect: {'lt200':.., 'gt200':..}} shape above into the
-    flat {effect}_lo / {effect}_hi pars hpv.HIV's define_pars-based __init__
-    takes (v3.2 dropped the old effects= dict constructor arg)."""
+    flat {effect}_lo / {effect}_hi pars that ``hpv.HIVEffects`` takes."""
     out = {}
     for eff, strata in effects.items():
         out[f'{eff}_lo'] = strata['lt200']
@@ -132,16 +130,15 @@ def effects_to_hiv_pars(effects):
 RWANDA_INIT_HPV_DIST = dict(hpv16=0.4, hpv18=0.25, hi5=0.25, ohr=0.1)
 
 # --- Network: debut (rwanda run_sim) ---------------------------------------
-_RWANDA_DEBUT = dict(
-    f=dict(dist='lognormal', par1=20.96, par2=3.34),
-    m=dict(dist='lognormal', par1=17.91, par2=2.83),
+_RWANDA_DEBUT = dict( # v2's lognormal(par1, par2): the mean and standard deviation of the ages
+    f=ss.lognormal(mean=20.96, std=3.34),
+    m=ss.lognormal(mean=17.91, std=2.83),
 )
 
 # --- Network: partners + cross_layer (rwanda_pars.obj) ----------------------
-_RWANDA_M_PARTNERS = dict(m=dict(dist='poisson1', par1=0.01),
-                          c=dict(dist='poisson1', par1=0.30))
-_RWANDA_F_PARTNERS = dict(m=dict(dist='poisson1', par1=0.01),
-                          c=dict(dist='poisson1', par1=0.35))
+# v2's poisson1(par1) is 1 + Poisson(par1): the network adds the 1 itself, so these are the extra partners
+_RWANDA_M_PARTNERS = dict(m=ss.poisson(mean=0.01), c=ss.poisson(mean=0.30))
+_RWANDA_F_PARTNERS = dict(m=ss.poisson(mean=0.01), c=ss.poisson(mean=0.35))
 _RWANDA_CROSS_LAYER_PT = 0.5  # per-timestep; -> annual below
 
 # --- Network: layer_probs (rwanda run_sim, PER-TIMESTEP) --------------------
@@ -213,17 +210,22 @@ def rwanda_genotype_pars():
 
 
 def rwanda_network_overrides():
-    """Raw network overrides in ``_default_network_pars`` form.
+    """Raw network overrides, as ``NetworkPars`` takes them.
 
     All probability-like entries are ANNUAL (v3 re-wraps them in
     ``ss.prob(.., annual)``); partners are counts and debut is an age dist.
     """
     cl_annual = float(_to_annual(_RWANDA_CROSS_LAYER_PT))
+    layer_probs = _layer_probs_annual()
     return dict(
-        debut=_RWANDA_DEBUT,
-        layer_probs=_layer_probs_annual(),
-        m_partners=_RWANDA_M_PARTNERS,
-        f_partners=_RWANDA_F_PARTNERS,
+        debut_f=_RWANDA_DEBUT['f'],
+        debut_m=_RWANDA_DEBUT['m'],
+        layer_probs_marital=layer_probs['m'],
+        layer_probs_casual=layer_probs['c'],
+        m_partners_marital=_RWANDA_M_PARTNERS['m'],
+        m_partners_casual=_RWANDA_M_PARTNERS['c'],
+        f_partners_marital=_RWANDA_F_PARTNERS['m'],
+        f_partners_casual=_RWANDA_F_PARTNERS['c'],
         m_cross_layer=cl_annual,
         f_cross_layer=cl_annual,
     )
@@ -232,11 +234,9 @@ def rwanda_network_overrides():
 def make_rwanda_network():
     """A v3 ``SexualNetwork`` carrying the Rwanda network calibration.
 
-    Pass the raw Rwanda overrides through the standard ``pars=`` override on
-    ``_network_pars``, which merges them over the location defaults and shapes
-    the result into SexualNetwork inputs.
+    The raw Rwanda overrides, merged over the defaults by ``NetworkPars``.
     """
-    return hpv.SexualNetwork(**_network_pars('rwanda', pars=rwanda_network_overrides()))
+    return hpv.SexualNetwork(**dict(NetworkPars(**rwanda_network_overrides())))
 
 
 def build_rwanda_sim(seed=0, n_agents=10_000, start=1960, stop=2020, dt=_DT,
@@ -253,17 +253,16 @@ def build_rwanda_sim(seed=0, n_agents=10_000, start=1960, stop=2020, dt=_DT,
             ratio=1 is unbiased in expectation but leaves HIV+ by-age cancer
             very noisy (needs many seeds).
     """
-    connectors = [CrossImmunity(rel_sev_loc=REL_SEV_LOC)]
-    hiv_pars = effects_to_hiv_pars(RWANDA_HIV_EFFECTS)
+    connectors = [
+        CrossImmunity(rel_sev=ss.normal(mean=REL_SEV_LOC, std=0.2)), # Folded normal, as the default (std 0.2)
+        hpv.HIVEffects(**effects_to_hiv_pars(RWANDA_HIV_EFFECTS)),
+    ]
     art = sti.ART(coverage=hpv.data.reshape_art_coverage(RWANDA_HIV_DATA['art_coverage']))
     if incidence_driven:
-        hiv = hpv.HIV_incidence(incidence=RWANDA_HIV_DATA['incidence'],
-                                init_prev_data=0.0, pars=hiv_pars)
-        interventions = [art]
+        hiv = hpv.HIV_incidence(incidence=RWANDA_HIV_DATA['incidence'], init_prev_data=0.0)
     else:
-        hiv = hpv.HIV_transmit(beta_m2f=beta_m2f, init_prev_data=RWANDA_HIV_DATA['init_prev'],
-                               pars=hiv_pars)
-        interventions = [art]
+        hiv = hpv.HIV_transmit(beta_m2f=beta_m2f, init_prev_data=RWANDA_HIV_DATA['init_prev'])
+    interventions = [art]
 
     return hpv.Sim(
         location='rwanda',

@@ -4,7 +4,9 @@ title: "Demographics"
 
 Cervical cancer happens decades after infection, so a useful HPVsim run spans 50 years or more and the population has to change realistically over that span. Three modules do that work: `hpv.Births`, `ss.Deaths` and `hpv.AgeMigration`.
 
-Give `hpv.Sim` a `location` and it loads that country's bundled UN World Population Prospects data: the age and sex pyramid for the start year, crude birth rates, age- and sex-specific mortality, and the total population trajectory. Any country name in the WPP is accepted, case-insensitive.
+Give `hpv.Sim` a `location` and it uses that country's UN World Population Prospects data, which come with Starsim (nothing is downloaded): the age and sex pyramid for the start year, crude birth rates, age- and sex-specific mortality, and the population by age over time. Any country Starsim knows is accepted, by name or code, case-insensitive.
+
+Starsim's data are every 10 years in 5-year age groups. Since migration pins the population by single year of age every year (below), HPVsim splits each age group into single years smoothly and fills in the years between along birth cohorts: the women aged 30 in 2005 are between those aged 25 in 2000 and those aged 35 in 2010. Starsim reads the birth and death rates itself (`ss.Births(birth_rate='nigeria')`, `ss.Deaths(death_rate='nigeria')`), interpolating them between the years of the data.
 
 ## Scaling to a real population
 
@@ -55,7 +57,7 @@ Both runs cost the same. The second builds its cancer estimate from hundreds of 
 
 ## Modeling a state, province, or district
 
-The bundled data covers countries, because that is what UN World Population Prospects publishes. Plenty of real questions are not national — a single state's screening program, one province's vaccination rollout, a district-level pilot. For those you supply your own demographic inputs.
+The data cover countries, because that is what UN World Population Prospects publishes. Plenty of real questions are not national — a single state's screening program, one province's vaccination rollout, a district-level pilot. For those you supply your own demographic inputs.
 
 Put any of these four files in a folder and pass `datafolder=`:
 
@@ -66,7 +68,7 @@ Put any of these four files in a folder and pass `datafolder=`:
 | `death_rate.csv` | `Time`, `Sex`, `AgeGrpStart`, `mx` | Mortality rate by year, sex and age. `Sex` takes `Male` and `Female` |
 | `pop_total.csv` | `year`, `pop_size` | Total population by year, used to set `pop_scale` |
 
-You still pass `location=`, and it still matters. Any file you omit falls back to that country's bundled data, with a warning naming the file — so a state model with only its own age structure and total population will inherit national fertility and mortality. That is often a reasonable first approximation, and the warning is there so it is a choice rather than an accident.
+You still pass `location=`, and it still matters. Any file you omit falls back to that country's own data, with a warning naming the file — so a state model with only its own age structure and total population will inherit national fertility and mortality. That is often a reasonable first approximation, and the warning is there so it is a choice rather than an accident.
 
 ```python
 sim = hpv.Sim(
@@ -81,7 +83,7 @@ sim = hpv.Sim(
 
 Two limitations worth knowing before you start.
 
-**Migration targets are not read from `datafolder`.** The age-pyramid pinning described above needs a population-by-age trajectory, and that only comes from the bundled country tables. For a subnational run, either pass it yourself with `hpv.AgeMigration(pop_total=..., pop_by_age=...)` in `demographics=`, where `pop_by_age` has columns `year`, `age`, `male`, `female`; or leave migration out and accept that your age structure will drift from the observed one over a long run. If the area you are modeling has significant net migration — most cities do — the second option will bias the age distribution, and cervical cancer burden is sensitive to it.
+**Migration targets are not read from `datafolder`.** The age-pyramid pinning described above needs a population-by-age trajectory, and that only comes from the country's data. For a subnational run, either pass it yourself with `hpv.AgeMigration(pop_total=..., pop_by_age=...)` in `demographics=`, where `pop_by_age` has columns `year`, `age`, `male`, `female`; or leave migration out and accept that your age structure will drift from the observed one over a long run. If the area you are modeling has significant net migration — most cities do — the second option will bias the age distribution, and cervical cancer burden is sensitive to it.
 
 **Network parameters come from `location` and are not subnational.** Partnership formation rates are calibrated at country level, so a district model inherits national sexual behavior. If local survey data says otherwise, override the network parameters directly; see [Sexual network](sexual-network.qmd).
 

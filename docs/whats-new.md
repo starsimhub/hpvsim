@@ -2,7 +2,7 @@
 title: "What's new"
 ---
 
-## Unreleased (HPVsim 4)
+## Unreleased (HPVsim 3.4)
 
 **HPVsim runs on Starsim 4.** The natural-history model, genotypes, network, and products are unchanged in meaning; how you deliver interventions, fit to data, and read results follows Starsim 4.
 
@@ -11,6 +11,7 @@ title: "What's new"
 - **Results are named after their states**: `infected`, `cin`, `alive` (were `n_infected`, `n_cin`, `n_alive`), here and in `hpv.by_age`. Every count is weighted by each agent's scale, so `alive` is right under multiscale. A delivery's results are `delivered`, `eligible`, `coverage`, and one per outcome, e.g. `sim.results.screening.positive`. `res.annualize()` is `res.resample('year')`.
 - **Running many sims**: a MultiSim's results have the runs as their first axis (`msim.results.all_hpv.cum_cancers.median()`, `.quantiles()`) instead of `msim.median()`, and `ss.parallel(*sims, n_runs=...)` runs each scenario with several seeds.
 - `hpv.Sim(copy_inputs=...)` is gone: the sim copies the modules it is given, so read them back from the sim.
+- **The demographic data are Starsim's**, so nothing is downloaded: `hpv.Sim(location=...)` uses the UN World Population Prospects data that come with Starsim, and `hpvsim-download-data` is no longer needed. Population sizes and age structure are within 2% of before.
 
 *Regression information*: every script that builds interventions or calibrates needs updating; see the [migration guide](migration.qmd) and Starsim's [guide to version 4](https://docs.starsim.org/migration/v3_v4.html).
 

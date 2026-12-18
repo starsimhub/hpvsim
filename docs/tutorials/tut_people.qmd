@@ -11,14 +11,12 @@ formed.
 
 ## What `location` gives you
 
-HPVsim ships UN World Population Prospects 2024 data for every country, covering
-1950 to 2100:
+HPVsim uses the UN World Population Prospects 2024 data for every country,
+covering 1950 to 2100, which come with Starsim:
 
-- the single-year age and sex distribution, used to create the starting
-  population;
+- the age and sex distribution, used to create the starting population;
 - the crude birth rate, used to add newborns each year;
-- age- and sex-specific mortality from the abridged life tables, used to remove
-  people.
+- age- and sex-specific mortality, used to remove people.
 
 Passing `location='south africa'` loads all three, and also sets the total
 population so results come out at real national scale rather than per 2,000
@@ -100,7 +98,7 @@ comparison.head(8)
 ```
 
 A small systematic offset is expected here, because this CSV comes from an
-older population estimate than the bundled WPP 2024 data. What you are checking
+older population estimate than the WPP 2024 data. What you are checking
 for is a bin off by a factor of two, or ratios that swing wildly between
 neighboring bins. Either means the starting population is wrong in a way that
 will distort everything downstream — most obviously cancer counts, which depend

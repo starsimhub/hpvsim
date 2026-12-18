@@ -45,7 +45,7 @@ Cervical cancer is rare, so cancer counts move a lot with the random seed. Each 
 
 A single best-fitting trial tells you very little when the outcome is a handful of rare events. Look at the spread of the best trials instead: `hpv.plot_calibration` re-runs the top trials and draws the model's range against your data, one panel per target. `fit.trials` holds every trial's mismatch (`objective`) and parameter values — a flat mismatch across a parameter's full range means your data cannot identify it, so fix it to a literature value rather than let the search wander.
 
-To inspect any output other than your targets, run the fitted model forward with `fit.project(n=50)`, or re-run chosen trials with `ss.parallel(fit.sim, pars=[...])`; both return a MultiSim whose results have one row per run. `fit.pars` holds the best values, which is all you need to commit to source control.
+To inspect any output other than your targets, run the fitted model forward with `fit.project(n_runs=50)`, or re-run chosen trials with `ss.parallel(fit.sim, pars=[...])`; both return a MultiSim whose results have one row per run. `fit.pars` holds the best values, which is all you need to commit to source control.
 
 ## How to run a first calibration
 

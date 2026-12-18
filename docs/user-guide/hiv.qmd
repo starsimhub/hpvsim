@@ -87,8 +87,9 @@ sim.run()
 hiv = sim.results.hiv
 print('HIV prevalence in 2020:  ', round(float(hiv.prevalence[-1]), 3))
 print('on ART in 2020:          ', round(float(hiv.p_on_art[-1]), 3))
-print('HPV prevalence, HIV+:    ', round(float(hiv.hpv_prevalence_with_hiv[-1]), 2))
-print('HPV prevalence, HIV-:    ', round(float(hiv.hpv_prevalence_no_hiv[-1]), 2))
+effects = sim.results.hiv_effects # HIV's effects on HPV, and the HPV results by HIV status
+print('HPV prevalence, HIV+:    ', round(float(effects.hpv_prevalence_with_hiv[-1]), 2))
+print('HPV prevalence, HIV-:    ', round(float(effects.hpv_prevalence_no_hiv[-1]), 2))
 ```
 
 With this synthetic input the run reaches about 8% HIV prevalence with 63% of those infected on treatment, and HPV prevalence of roughly 0.47 among women with HIV against 0.25 among women without. The gap comes from the CD4-stratified acquisition and immunity effects, and from both infections travelling through the same partnerships.

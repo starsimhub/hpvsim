@@ -1,6 +1,6 @@
 All notable changes to the codebase are documented in this file. Changes that may result in differences in model output, or are required in order to run an old parameter set with the current version, are flagged with the term "Regression information".
 
-## Version 4.0.0 (2026-12-10)
+## Version 3.4.0 (2026-12-10)
 
 HPVsim now runs on Starsim 4 (`starsim>=4.0.0`; HIV needs `stisim>=2.0.0`).
 
@@ -11,6 +11,10 @@ HPVsim now runs on Starsim 4 (`starsim>=4.0.0`; HIV needs `stisim>=2.0.0`).
 **HIV is STIsim's, as it is; its effects on HPV are a connector.** STIsim's HIV is now declared (states and transitions), so HPVsim no longer subclasses it. `hpv.HIVEffects` (added by `hpv.Sim` whenever the sim has HIV, a bare `sti.HIV` included) holds the CD4-stratified effects and the HPV results by HIV status; `hpv.HIV_transmit()` is STIsim's HIV with HPVsim's defaults (it transmits on `hpv.SexualNetwork`, which STIsim's HIV now names among its sexual networks); `hpv.HIV_incidence` is STIsim's HIV with one more transition, infection at the rate of the curve. Diagnosis is an `sti.HIVTest` that `hpv.Sim(model_hiv=...)` adds, rather than code in the HIV module. STIsim now counts each agent by its weight under multiscale, so HPVsim no longer recomputes its results.
 
 *Regression information*: the effect parameters (`rel_sus_lo`, ..., `cd4_upper`) move from `sim.diseases.hiv.pars` to `sim.connectors.hiv_effects.pars` (`hiv_effects=dict(...)` in `pars=`; `hiv_pars=` still takes them); `hpv_prevalence_with_hiv`/`_no_hiv` move from `sim.results.hiv` to `sim.results.hiv_effects`; `hpv.HIV` is gone; a sim given its own HIV module now gets the effects on HPV, and needs a testing intervention for diagnosis. HIV's own dynamics change as STIsim's declared HIV does (see STIsim's changelog).
+
+**The demographic data are Starsim's, so nothing is downloaded.** `hpv.Sim(location=...)` uses the UN World Population Prospects 2024 data that come with Starsim (`starsim_data`), instead of HPVsim's own copy of the same data (about 100 MB, downloaded from `hpvsim_data` on first use). Births and deaths are `hpv.Births(birth_rate=location)` and `ss.Deaths(death_rate=location)`, so Starsim reads the rates and records where they came from. Starsim's data are every 10 years in 5-year age groups, so `hpv.load_country()` splits the populations into single years of age (smoothly) and interpolates them to each year along birth cohorts, which `hpv.AgeMigration` needs to pin the age pyramid without inflating migration; agents now start with the population's sex ratio by age (`p_female`) rather than half female at every age. `hpv.AgeMigration` also takes its targets by age group of any width, interpolated between their years. Files of your own in `datafolder=` are read as before.
+
+*Regression information*: `hpv.data.download_data()`, `quick_download()`, `check_downloaded()`, `remove_data()`, `get_age_distribution()`, `get_age_distribution_over_time()`, `get_total_pop()`, `get_death_rates()`, `get_birth_rates()`, `get_country_aliases()`, and `map_entries()` are removed (each raises an error naming what to use instead); the `hpvsim-download-data` command does nothing. `load_country()` returns the location's name for `birth_rate` and `death_rate`, and `p_female`. Populations are mid-year rather than 1 January, about 1% larger. In tests of five countries (Nigeria, India, Kenya, South Africa, Vietnam; 1990 to 2050), population sizes and age structure are within 2% of before, migration flows within 25%, cancers to 2020 within run-to-run noise, and cancers from 2020 to 2050 up to 8% higher (Nigeria, India), probably from the birth and death rates being every 10 years rather than every year.
 
 ## Version 3.3.0 (2026-11-01)
 

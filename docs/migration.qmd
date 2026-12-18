@@ -14,7 +14,7 @@ code you can copy. It is written for people migrating their own scripts, and is
 also laid out so an AI coding assistant can work through it change by change.
 
 ::: {.callout-note}
-HPVsim 4 runs on Starsim 4. This guide is for scripts written for v2, and where HPVsim 4 differs from v3 it shows the HPVsim 4 way. The main changes from v3: interventions are Starsim's deliveries of HPVsim's products (`ss.vaccinate`, `ss.screen`, `ss.treat`), calibration is `sim.fit()`, results are named after their states (`infected`, not `n_infected`), and a MultiSim's results have the runs as their first axis. See [What's new](whats-new.md) and Starsim's [guide to version 4](https://docs.starsim.org/migration/v3_v4.html).
+HPVsim 3.4 runs on Starsim 4. This guide is for scripts written for v2, and where HPVsim 3.4 differs from earlier v3 versions it shows the 3.4 way. The main changes from 3.3: interventions are Starsim's deliveries of HPVsim's products (`ss.vaccinate`, `ss.screen`, `ss.treat`), calibration is `sim.fit()`, results are named after their states (`infected`, not `n_infected`), and a MultiSim's results have the runs as their first axis. See [What's new](whats-new.md) and Starsim's [guide to version 4](https://docs.starsim.org/migration/v3_v4.html).
 :::
 
 ::: {.callout-important}
@@ -118,15 +118,14 @@ sibling keys rather than replacing the whole dict.
 
 v2's sexual-behavior parameters — `layer_probs`, `m_partners`/`f_partners`,
 `debut`, `mixing`, and the cross-layer probabilities — were passed on the sim.
-In v3 they belong to the network module. Build it from a location's defaults
-(with overrides) and pass it via `networks=`:
+In v3 they belong to the network module. Give your values with `nw_pars=`
+(over the defaults), or build the network yourself and pass it via `networks=`:
 
 ```python
 import hpvsim as hpv
-from hpvsim.data import country
 
-net = hpv.SexualNetwork(**country._network_pars('india', pars={...}))
-sim = hpv.Sim(location='india', genotypes=[16, 18], networks=[net])
+sim = hpv.Sim(location='india', genotypes=[16, 18], nw_pars={...})
+sim = hpv.Sim(location='india', genotypes=[16, 18], networks=[hpv.SexualNetwork(...)]) # The same
 ```
 
 Watch these differences:
@@ -351,7 +350,7 @@ a sparse, marital-dominated one can fall below R=1 and collapse.
 Choosing the lever:
 
 - **Cancer level → `transform_prob`** (the CIN→cancer transition in `cancer_fn`),
-  which is roughly *linear* in ASR. In HPVsim 4, `sim.fit()` cannot fit it, since it is inside a dict parameter; sweep it by hand. `beta` is a poor lever here: prevalence
+  which is roughly *linear* in ASR. In HPVsim 3.4, `sim.fit()` cannot fit it, since it is inside a dict parameter; sweep it by hand. `beta` is a poor lever here: prevalence
   saturates, so ASR is nearly insensitive to it — a flat `beta` sweep means
   you're on the wrong knob.
 - **Prevalence / transmission → the network** (participation + concurrency).
@@ -371,7 +370,7 @@ Choosing the lever:
   multiscale-CIN-regate patch is cancer-side only). And v3 is never bit-identical
   to v2 (different RNG) — compare on intervals/trends, never exact values.
 
-**Calibration API.** HPVsim 4 uses Starsim's `sim.fit()`: the parameters to fit are given with bounds, as `ss.par(value, bounds=[low, high])`, through `hpv.Sim(pars=...)` (e.g. `pars=dict(beta=ss.par(0.25, bounds=[0.15, 0.35]))`), and the targets through `hpv.Sim(data=...)`; then `fit = sim.fit(loss=hpv.calibration.gof, method=ss.fitting.method('optuna', n_trials=200))`. A parameter inside a dict parameter can be fitted too, by its dotted name (e.g. `cancer_fn.transform_prob`). Results live in `fit.pars` / `fit.trials`, and `fit.project()` re-runs the fitted model to draw uncertainty bands. The v2 `analyzer_results` / `sim_results` / `target_data` attributes and per-trial sim storage are gone.
+**Calibration API.** HPVsim 3.4 uses Starsim's `sim.fit()`: the parameters to fit are given with bounds, as `ss.par(value, bounds=[low, high])`, through `hpv.Sim(pars=...)` (e.g. `pars=dict(beta=ss.par(0.25, bounds=[0.15, 0.35]))`), and the targets through `hpv.Sim(data=...)`; then `fit = sim.fit(loss=hpv.calibration.gof, method=ss.fitting.method('optuna', n_trials=200))`. A parameter inside a dict parameter can be fitted too, by its dotted name (e.g. `cancer_fn.transform_prob`). Results live in `fit.pars` / `fit.trials`, and `fit.project()` re-runs the fitted model to draw uncertainty bands. The v2 `analyzer_results` / `sim_results` / `target_data` attributes and per-trial sim storage are gone.
 
 ## Known issues and tips
 

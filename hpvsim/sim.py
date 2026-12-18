@@ -115,7 +115,8 @@ class Sim(ss.Sim):
         sim_data = kwargs.pop('data', None)
         if people is None:
             age_data = country['age_data'] if country is not None else ss.uniform(0, 60) # Without a location, uniform ages, not ss.People's default (the world's)
-            people = ss.People(n_agents, age_data=age_data,
+            p_female = country['p_female'] if country is not None else 0.5
+            people = ss.People(n_agents, age_data=age_data, p_female=p_female,
                                extra_states=[ss.BoolArr('fine', default=False)])
 
         user_diseases = sc.tolist(kwargs.pop('diseases', None))
@@ -252,15 +253,11 @@ class Sim(ss.Sim):
                 demographics = []  # bare Sim: no births/deaths/migration
             else:
                 births_cls = hpv.AnnualBirths if v2_compat_demographics else hpv.Births
-                # Trim the ~1950-2100 table to the sim window (+/-1yr interp pad).
-                death_rate = country['death_rate']
-                death_rate = death_rate[
-                    (death_rate['Time'] >= int(start) - 1)
-                    & (death_rate['Time'] <= int(stop) + 1)
-                ]
+                birth_rate = country['birth_rate'] # The location's name, so Starsim reads its UN rates, or the user's table
+                births_per = None if isinstance(birth_rate, str) else 1000 # The user's crude birth rates are per 1,000 people
                 demographics = [
-                    births_cls(birth_rate=country['birth_rate'], rate_per=1000), # Crude birth rates are per 1,000 people
-                    ss.Deaths(death_rate=death_rate, rate_per=1000), # So are the death rates
+                    births_cls(birth_rate=birth_rate, rate_per=births_per),
+                    ss.Deaths(death_rate=country['death_rate']), # Per person
                     hpv.AgeMigration(v2_compat=v2_compat_demographics),
                 ]
 
@@ -312,8 +309,8 @@ class Sim(ss.Sim):
         """Initialize the sim, then discretize initial ages if v2_compat_demographics is set.
 
         ``ss.People.init_vals()`` samples ages continuously from the UN
-        year-band histogram (each agent lands uniformly within its year bin,
-        e.g. an agent in the "age 5" bin gets a float in [5, 6)). When
+        age groups (each agent lands uniformly within its 5-year group,
+        e.g. an agent in the "5-9" group gets a float in [5, 10)). When
         ``v2_compat_demographics=True``, floor all initial agent ages to
         integers after sampling so the starting cohort lands at exact
         integer ages.

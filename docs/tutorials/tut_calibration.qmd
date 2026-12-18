@@ -141,7 +141,7 @@ Each trial runs with a seed of its own, so the search averages over chance rathe
 The fit keeps each trial's score and parameter values (`fit.trials`), not each trial's full results. The best values are `fit.pars`, small enough to commit alongside your analysis, and `fit.sim` is the sim with them. To look at anything else — a projection past your data years, an extra analyzer — run the fitted model forward with `fit.project()`, which runs it with several seeds and returns a MultiSim:
 
 ```{python}
-proj = fit.project(n=4, stop=2030)
+proj = fit.project(n_runs=4, stop=2030)
 r = proj.results.all_hpv.cum_cancers
 print(f'Cancers 1990-2030: {float(r.median()[-1]):,.0f}')
 ```

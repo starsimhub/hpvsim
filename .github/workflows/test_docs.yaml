@@ -1,0 +1,38 @@
+name: Test docs
+
+# Renders the full docs site, executing every notebook; fails if any page fails.
+# Called by the release workflow, which publishes only if this passes.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  render:
+    name: Render
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install HPVsim and docs requirements
+        run: |
+          pip install -e .
+          pip install -r docs/requirements.txt
+
+      - name: Set up Quarto
+        uses: sciris/quarto-cli/.github/actions/setup@main
+
+      - name: Install Quarto extensions
+        working-directory: ./docs
+        run: quarto add machow/quartodoc --no-prompt
+
+      - name: Render docs
+        working-directory: ./docs
+        run: ./render --jobs 4 --no-cache # Without the Jupyter cache: parallel jobs starting with none can fail creating it
