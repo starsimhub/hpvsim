@@ -124,7 +124,6 @@ website:
             - api/settings.qmd
             - api/sim.qmd
             - api/utils.qmd
-            - api/data.downloaders.qmd
             - api/data.loaders.qmd
 
 format:
@@ -139,7 +138,7 @@ format:
     highlight-style: github
 
 filters:
-  - machow/interlinks
+  - interlinks
 
 interlinks:
   fast: false
@@ -195,7 +194,6 @@ quartodoc:
         - settings
         - sim
         - utils
-        - data.downloaders
         - data.loaders
 
 execute:

@@ -9,7 +9,7 @@ curve as the any-HPV Bernoulli before genotype assignment).
 import numpy as np
 import starsim as ss
 
-from .network import SexualNetwork
+from .network import init_network_states, is_mf_network
 
 
 # Initial HPV prevalence by age bracket (inclusive lower bounds, last extends to
@@ -142,7 +142,7 @@ class _ExclusiveSeeder(ss.Connector):
 
         Steps:
           1. Per-agent total HPV probability using the 'total' curve.
-          2. Zero out agents who are not yet past sexual debut.
+          2. Zero out agents who are not yet past sexual debut (not active on any network between men and women).
           3. Bernoulli draw: which agents get any HPV at all.
           4. Per-infected-agent genotype assignment (uniform or weighted).
         """
@@ -152,15 +152,14 @@ class _ExclusiveSeeder(ss.Connector):
         # Step 1: total-HPV probability per alive agent.
         p_per_uid = _make_init_prev_fn('total')(None, sim, auids)
 
-        # Step 2: gate on sexual debut where a SexualNetwork is present.
-        net = None
-        if sim.networks is not None:
-            net = next(
-                (n for n in sim.networks.values() if isinstance(n, SexualNetwork)),
-                None,
-            )
-        if net is not None:
-            p_per_uid[~net.active(people)[auids]] = 0.0
+        # Step 2: gate on sexual debut: only agents active (e.g. past debut) on a network between men and women
+        nets = [net for net in (sim.networks or {}).values() if is_mf_network(net)]
+        if nets:
+            active = np.zeros(len(auids), dtype=bool)
+            for net in nets:
+                init_network_states(net) # Diseases are initialized before networks, so debut may not be sampled yet
+                active |= np.asarray(net.active(people)[auids], dtype=bool)
+            p_per_uid[~active] = 0.0
 
         # Step 3: Bernoulli draw — who gets any HPV at all. Guarded in case a
         # copy left seed_bern uninitialised.

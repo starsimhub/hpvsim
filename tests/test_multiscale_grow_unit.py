@@ -17,6 +17,29 @@ class _GrownRun:
         self.fine_in_emigrate = []   # per _emigrate call: was any candidate fine?
         self.fine_existed = []       # per _emigrate call: did any fine agent exist?
         self.hazard_removed = []     # per _emigrate_fine call: how many were removed?
+        self.last_stocks = {}        # (module, state): scale-weighted count at the start of the last step
+
+
+_STOCK_STATES = ('susceptible', 'infected', 'precin', 'cin', 'cancerous', 'latent')
+
+def _scale_weighted_stocks(sim):
+    """Each HPV module's stocks, and the union of infected, scale-weighted, as the state is now"""
+    ppl = sim.people
+    auids = ppl.auids
+    alive_mask = np.asarray(ppl.alive[auids], dtype=bool)
+    stocks = {}
+    any_infected = np.zeros(len(auids), dtype=bool)
+    for dis in sim.diseases.values():
+        if isinstance(dis, hpv.HPV):
+            for state_name in _STOCK_STATES:
+                state_arr = getattr(dis, state_name)
+                uids_in = ppl.auids[np.asarray(state_arr[ppl.auids], dtype=bool)]
+                stocks[(dis.name, state_name)] = ppl.scale_flows(uids_in) if len(uids_in) > 0 else 0.0
+            any_infected |= np.asarray(dis.infected[auids], dtype=bool)
+    # Index via auids, not alive.values: grow() extends uids past n_agents slots.
+    inf_uids = auids[any_infected & alive_mask]
+    stocks[('all_hpv', 'infected')] = ppl.scale_flows(inf_uids) if len(inf_uids) > 0 else 0.0
+    return stocks
 
 
 @pytest.fixture(scope='module')
@@ -47,6 +70,8 @@ def grown():
 
     mig._emigrate = recording_emigrate
     mig._emigrate_fine = recording_emigrate_fine
+    sim.run(until=sim.t.tvec[-2]) # Stop before the last step, whose stocks are recorded at its start
+    run.last_stocks = _scale_weighted_stocks(sim)
     sim.run()
     return run
 
@@ -190,13 +215,13 @@ def test_fine_agents_do_not_drive_births():
         assert not np.asarray(ppl.fine[uids]).any()
 
 
-def test_stock_prevalence_scale_weighted(grown_sim):
+def test_stock_prevalence_scale_weighted(grown):
     """Fine agents (scale=1/ratio) count as 1/ratio in n_* stock results.
 
     Every per-genotype stock and the HPVTotal union stocks must be float-typed
-    and match a scale_flows recompute at the final step.
+    and match a scale_flows recompute at the start of the final step.
     """
-    sim = grown_sim
+    sim = grown.sim
 
     ppl = sim.people
     fine_uids = ppl.auids[np.asarray(ppl.fine[ppl.auids], dtype=bool)]
@@ -205,16 +230,15 @@ def test_stock_prevalence_scale_weighted(grown_sim):
     # sim.ti after run() is the index of the last completed step (npts - 1).
     ti_last = sim.ti
     # Stored results carry pop_scale (applied at finalize); scale_flows does not.
-    pop_scale = sim.pars.pop_scale
+    pop_scale = sim.pop_scale
 
     # ---- Per-genotype HPV module stocks ----
     for dis in sim.diseases.values():
         if not isinstance(dis, hpv.HPV):
             continue
         r = dis.results
-        for state_name in ('susceptible', 'infected', 'precin', 'cin',
-                           'cancerous', 'latent'):
-            key = f'n_{state_name}'
+        for state_name in _STOCK_STATES:
+            key = state_name
             assert key in r, f'{dis.name}: expected result {key}'
             assert r[key].dtype == float, (
                 f'{dis.name}.{key}: dtype={r[key].dtype}, expected float'
@@ -222,10 +246,8 @@ def test_stock_prevalence_scale_weighted(grown_sim):
             assert r[key].values.dtype == np.float64, (
                 f'{dis.name}.{key}: values.dtype={r[key].values.dtype}, expected float64'
             )
-            # Post-run people state still matches what was stored at sim.ti.
-            state_arr = getattr(dis, state_name)
-            uids_in = ppl.auids[np.asarray(state_arr[ppl.auids], dtype=bool)]
-            expected = ppl.scale_flows(uids_in) if len(uids_in) > 0 else 0.0
+            # The people state at the start of the last step matches what was stored at sim.ti.
+            expected = grown.last_stocks[(dis.name, state_name)]
             stored = float(r[key].values[ti_last]) / pop_scale
             assert np.isclose(stored, expected, rtol=1e-6), (
                 f'{dis.name}.{key} at ti={ti_last}: stored/pop_scale={stored:.4f}, '
@@ -235,34 +257,25 @@ def test_stock_prevalence_scale_weighted(grown_sim):
     # ---- HPVTotal union-based stocks ----
     hpvt = sim.results.get('all_hpv', None)
     assert hpvt is not None, 'HPVTotal analyzer result block missing'
-    for key in ('n_infected', 'n_precin', 'n_cin', 'n_cancerous'):
+    for key in ('infected', 'precin', 'cin', 'cancerous'):
         assert hpvt[key].dtype == float, (
             f'hpvtotal.{key}: dtype={hpvt[key].dtype}, expected float'
         )
         assert hpvt[key].values.dtype == np.float64, (
             f'hpvtotal.{key}: values.dtype={hpvt[key].values.dtype}, expected float64'
         )
-    # Index via auids, not alive.values: grow() extends uids past n_agents slots.
-    auids = ppl.auids
-    alive_mask = np.asarray(ppl.alive[auids], dtype=bool)
-    any_infected = np.zeros(len(auids), dtype=bool)
-    for dis in sim.diseases.values():
-        if isinstance(dis, hpv.HPV):
-            any_infected |= np.asarray(dis.infected[auids], dtype=bool)
-    any_infected &= alive_mask
-    inf_uids = auids[any_infected]
-    expected_hpvt_inf = ppl.scale_flows(inf_uids) if len(inf_uids) > 0 else 0.0
-    stored_hpvt_inf = float(hpvt['n_infected'].values[ti_last]) / pop_scale
+    expected_hpvt_inf = grown.last_stocks[('all_hpv', 'infected')]
+    stored_hpvt_inf = float(hpvt['infected'].values[ti_last]) / pop_scale
     assert np.isclose(stored_hpvt_inf, expected_hpvt_inf, rtol=1e-6), (
-        f'hpvtotal.n_infected at ti={ti_last}: stored/pop_scale={stored_hpvt_inf:.4f}, '
+        f'hpvtotal.infected at ti={ti_last}: stored/pop_scale={stored_hpvt_inf:.4f}, '
         f'scale_flows={expected_hpvt_inf:.4f}'
     )
 
 
 def test_per_genotype_prevalence_scale_weighted(grown_sim):
-    """Per-genotype prevalence must be re-derived from the scale-weighted n_infected.
+    """Per-genotype prevalence must be re-derived from the scale-weighted infected.
 
-    HPV.update_results divides the scale-weighted n_infected by
+    Starsim divides the scale-weighted infected by
     scale_flows(alive_uids), so stored_prev * n_alive_sw must land within 5% of
     n_infected_sw (population turnover) and well below the unweighted count.
     """
@@ -284,10 +297,10 @@ def test_per_genotype_prevalence_scale_weighted(grown_sim):
         assert 'prevalence' in r, f'{dis.name}: prevalence result missing'
 
         stored_prev = float(r['prevalence'].values[ti_last])
-        # n_infected has scale=True, prevalence is a ratio: divide out pop_scale.
-        n_infected_sw = float(r['n_infected'].values[ti_last]) / sim.pars.pop_scale
+        # infected has scale=True, prevalence is a ratio: divide out pop_scale.
+        n_infected_sw = float(r['infected'].values[ti_last]) / sim.pop_scale
 
-        # rtol=5% absorbs one step's births/deaths between update_results and here.
+        # rtol=5% absorbs one step's births/deaths between record_states and here.
         back_calc_numerator = stored_prev * n_alive_sw
         assert np.isclose(back_calc_numerator, n_infected_sw, rtol=0.05), (
             f'{dis.name}.prevalence back-calc numerator mismatch at ti={ti_last}: '
@@ -333,11 +346,45 @@ def test_per_genotype_prevalence_ratio1_unchanged(ratio1_sim):
             continue
         r = dis.results
         stored_prev = float(r['prevalence'].values[ti_last])
-        # n_infected carries pop_scale (applied at finalize); n_alive_sw does not.
-        n_infected_sw = float(r['n_infected'].values[ti_last]) / sim.pars.pop_scale
+        # infected carries pop_scale (applied at finalize); n_alive_sw does not.
+        n_infected_sw = float(r['infected'].values[ti_last]) / sim.pop_scale
         back_calc_numerator = stored_prev * n_alive_sw
         assert np.isclose(back_calc_numerator, n_infected_sw, rtol=0.05), (
             f'{dis.name}.prevalence ratio==1 back-calc mismatch at ti={ti_last}: '
             f'stored_prev*n_alive_sw={back_calc_numerator:.4f}, '
             f'n_infected_sw={n_infected_sw:.4f}'
         )
+
+
+def test_extra_trajectories_follow_live_dur_cin():
+    """dur_cin changed after init (e.g. by calibration or an intervention) reaches
+    the extra trajectories, not just the real agents. Mean 20y, std 1y (vs the
+    default median of ~1y), and age_risk only lengthens it, so every grown fine
+    agent's CIN duration is long."""
+    sim = hpv.Sim(n_agents=2000, start=2000, stop=2010, dt=1.0, genotypes=['hpv16'],
+                  ms_agent_ratio=10, rand_seed=1)
+    sim.init()
+    d = sim.diseases.hpv16
+    d.pars.dur_cin.set(mean=ss.years(20), std=ss.years(1))
+    sim.run()
+    uids = sim.people.auids
+    new = np.asarray(sim.people.fine[uids], dtype=bool) & (d.ti_infected[uids] >= 1)
+    assert new.sum() > 10, 'too few fine agents grown after init to test'
+    dur_cin_yrs = (d.ti_cancerous[uids] - d.ti_cin[uids])[new] * 1.0
+    assert np.min(dur_cin_yrs) >= 15, f'extra trajectories ignored the live dur_cin: {np.median(dur_cin_yrs)=}'
+
+
+def test_extra_trajectories_use_any_dur_cin_dist():
+    """A non-lognormal dur_cin reaches the extra trajectories with its own shape:
+    with dur_cin uniform on 20-21 years (and age_risk only lengthening it), every
+    grown fine agent's CIN duration is at least 20 years."""
+    dur_cin = ss.uniform(low=ss.years(20), high=ss.years(21))
+    sim = hpv.Sim(n_agents=2000, start=2000, stop=2010, dt=0.5, genotypes=['hpv16'],
+                  ms_agent_ratio=10, rand_seed=1, hpv16=dict(dur_cin=dur_cin))
+    sim.run()
+    d = sim.diseases.hpv16
+    uids = sim.people.auids
+    new = np.asarray(sim.people.fine[uids], dtype=bool) & (d.ti_infected[uids] >= 1)
+    assert new.sum() > 10, 'too few fine agents grown to test'
+    dur_cin_yrs = (d.ti_cancerous[uids] - d.ti_cin[uids])[new] * 0.5
+    assert np.min(dur_cin_yrs) >= 20, f'extra trajectories ignored the dur_cin dist: {np.min(dur_cin_yrs)=}'

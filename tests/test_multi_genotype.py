@@ -71,7 +71,7 @@ def test_four_genotype_sim_runs():
     for key in ('hpv16', 'hpv18', 'hi5', 'ohr'):
         res = sim.results[key]
         # Each genotype gets cum_infections via Starsim auto-stratification.
-        assert 'cum_infections' in res or 'new_infections' in res, \
+        assert 'infection' in res, \
             f'{key} missing infection results'
 
 
@@ -93,14 +93,14 @@ def test_genotypes_sugar_matches_explicit_diseases():
     )
     sim_b.run()
     for key in ('hpv16', 'hpv18'):
-        a_inf = float(np.asarray(sim_a.results[key].new_infections).sum())
-        b_inf = float(np.asarray(sim_b.results[key].new_infections).sum())
+        a_inf = float(np.asarray(sim_a.results[key].infection).sum())
+        b_inf = float(np.asarray(sim_b.results[key].infection).sum())
         assert a_inf == pytest.approx(b_inf), \
             f'sugar vs explicit drift for {key}: {a_inf} vs {b_inf}'
 
 
 def test_hpvtotal_cum_infections():
-    """HPVTotal.cum_infections counts agents ever infected with any genotype."""
+    """HPVTotal.infection.cum counts agents ever infected with any genotype."""
     sim = hpv.Sim(
         n_agents=500, location='nigeria',
         start=1990, stop=1995, dt=1.0, rand_seed=0,
@@ -108,9 +108,9 @@ def test_hpvtotal_cum_infections():
     )
     sim.run()
     total = sim.results['all_hpv']
-    any_cum = float(np.asarray(total['cum_infections']).max())
-    h16_cum = float(np.asarray(sim.results['hpv16'].new_infections).sum())
-    h18_cum = float(np.asarray(sim.results['hpv18'].new_infections).sum())
+    any_cum = float(np.asarray(total.infection.cum).max())
+    h16_cum = float(np.asarray(sim.results['hpv16'].infection).sum())
+    h18_cum = float(np.asarray(sim.results['hpv18'].infection).sum())
     # Boolean-OR is at most the sum (equal iff no co-infections).
     assert any_cum > 0
     assert any_cum <= h16_cum + h18_cum + 1e-6
@@ -141,24 +141,24 @@ def test_hpvtotal_n_susceptible_plus_n_infected_equals_n_alive():
                   dt=1.0, rand_seed=0)
     sim.run()
     total = sim.results.all_hpv
-    n_inf = np.asarray(total.n_infected)
-    n_sus = np.asarray(total.n_susceptible)
-    n_alive = np.asarray(sim.results.n_alive)
+    n_inf = np.asarray(total.infected)
+    n_sus = np.asarray(total.susceptible)
+    alive = np.asarray(sim.results.alive)
     assert n_inf.max() > 0, 'no infections — test is vacuous'
-    assert np.array_equal(n_inf + n_sus, n_alive)
+    assert np.array_equal(n_inf + n_sus, alive)
 
 
 def test_hpvtotal_prevalence_matches_n_infected_over_n_alive():
-    """prevalence == n_infected / n_alive at every timestep."""
+    """prevalence == infected / alive at every timestep."""
     sim = hpv.Sim(genotypes=[16, 18], n_agents=500, start=1990, stop=1995,
                   dt=1.0, rand_seed=0)
     sim.run()
     total = sim.results.all_hpv
-    n_inf = np.asarray(total.n_infected, dtype=float)
-    n_alive = np.asarray(sim.results.n_alive, dtype=float)
+    n_inf = np.asarray(total.infected, dtype=float)
+    alive = np.asarray(sim.results.alive, dtype=float)
     prev = np.asarray(total.prevalence)
-    expected = np.divide(n_inf, n_alive,
-                         out=np.zeros_like(n_inf), where=n_alive > 0)
+    expected = np.divide(n_inf, alive,
+                         out=np.zeros_like(n_inf), where=alive > 0)
     assert prev.max() > 0, 'prevalence is identically zero — test is vacuous'
     assert np.allclose(prev, expected, atol=1e-9)
 
@@ -180,7 +180,7 @@ def test_hpvtotal_cum_infections_unique_bounded_by_sum_of_flows_end_of_sim():
     sim.run()
     total = sim.results.all_hpv
     unique_end = float(np.asarray(total.cum_infections_unique)[-1])
-    sof_end = float(np.asarray(total.cum_infections)[-1])
+    sof_end = float(np.asarray(total.infection.cum)[-1])
     assert unique_end > 0, 'no infections — test is vacuous'
     assert unique_end <= sof_end, f'unique={unique_end} > sof={sof_end}'
 
@@ -190,8 +190,8 @@ def test_hpvtotal_n_infected_union_bounded_by_per_genotype_sum():
     sim = hpv.Sim(genotypes=[16, 18], n_agents=500, start=1990, stop=1995,
                   dt=1.0, rand_seed=0)
     sim.run()
-    union = np.asarray(sim.results.all_hpv.n_infected)
-    per_g_sum = sum(np.asarray(sim.results[k].n_infected)
+    union = np.asarray(sim.results.all_hpv.infected)
+    per_g_sum = sum(np.asarray(sim.results[k].infected)
                     for k in ('hpv16', 'hpv18'))
     assert union.max() > 0, 'no infections — test is vacuous'
     assert np.all(union <= per_g_sum)

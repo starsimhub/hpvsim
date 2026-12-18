@@ -1,172 +1,160 @@
-"""Country-data adapter: load location data into Starsim-shaped DataFrames.
-
-Used by ``hpvsim.Sim`` to build People (age pyramid), Births (CBR), Deaths
-(age- and sex-specific mortality), and SexualNetwork (debut, partners,
-mixing, layer probs, durations, acts). Underlying data lives in
-``hpvsim/data/files/`` and is loaded via ``hpvsim.data.loaders`` and the
-``hpvsim.parameters`` helpers.
-
-Reshaping summary:
-- Age pyramid: (N, 3) ``(age_lower, age_upper, count)`` ndarray with single-
-  year resolution -> long DataFrame ``[age, value]``.
-- Birth rates: ``[year, cbr]`` per 1000 -> ``[Year, CBR]`` for ``ss.Births``.
-- Death rates: per-year per-sex ndarrays -> long DataFrame ``[Time,
-  AgeGrpStart, Sex, mx]`` for ``ss.Deaths``.
-- Network parameters: 2 layers (m=marital, c=casual). partners and
-  cross_layer are stored split by sex; this adapter exposes both sexes
-  per layer.
-- Distributions: ``ss.Dist`` instances (see ``hpv.NetworkPars`` for the
-  default set).
 """
+A location's demographic data, for ``hpv.Sim(location=...)``: its people by age and
+sex, and its birth and death rates, all from Starsim (the UN World Population
+Prospects, bundled with ``starsim_data``, so nothing is downloaded). Files of the
+user's own in ``datafolder`` are used in their place.
 
+Starsim's data are every 10 years in 5-year age groups (the last is 100 and over).
+``hpv.AgeMigration`` pins the people to the population by single year of age, each
+year, so the populations are split into single years of age (smoothly) and
+interpolated to the years between along birth cohorts: in 2005, the people aged 30
+are between those aged 25 in 2000 and those aged 35 in 2010. Interpolating each
+age in place instead (the people aged 30 in 2000 and 2010) misses cohorts that are
+larger or smaller than those around them, and migration then makes up the
+difference each year, which in tests tripled it in Vietnam and cut cancers by 15%.
+
+Births and deaths are given to ``ss.Births`` and ``ss.Deaths`` by the location's
+name, so Starsim reads (and interpolates) the rates itself and records where they
+came from.
+"""
 import numpy as np
 import pandas as pd
 import sciris as sc
+import starsim as ss
+from scipy.interpolate import PchipInterpolator
 
 from ..parameters import NetworkPars
-from . import loaders as _loaders
 
+__all__ = ['load_country']
 
-def _default_network_pars(location=None, pars=None, **kwargs):  # noqa: ARG001  (location accepted for API symmetry)
-    """Return the flat ``hpv.NetworkPars`` defaults, merged with ``pars`` /
-    ``**kwargs`` overrides. Kept as a thin wrapper so callers using the pre-3.0.1
-    factory continue to work; new code should call ``hpv.NetworkPars`` directly.
-
-    Network calibration is intentionally location-agnostic (HPVsim ships
-    demographic data per country but not network calibration); ``location``
-    is accepted for API symmetry.
-    """
-    return dict(NetworkPars(**sc.mergedicts(pars, kwargs)))
+data_years = np.arange(1950, 2101, 10) # The years of the UN data that Starsim bundles
+max_age = 105 # The age at which the last age group of the data (100 and over) is taken to end
 
 
 def load_country(location, year=None, datafolder=None):
-    """Return Starsim-shaped data for ``location``.
+    """
+    The demographic data of a location, as ``hpv.Sim`` uses them
 
-    Any country in the bundled UN WPP 2024 data is valid; see
-    ``hpv.data.get_country_aliases()`` for accepted name variants. The
-    underlying loaders raise ``ValueError`` with suggestion-based
-    diagnostics for unknown names.
-
-    Network calibration is location-agnostic (see
-    ``_default_network_pars``). Analysis scripts supply per-country
-    network pars as needed.
+    Any country Starsim knows is valid, by name or code (e.g. 'nigeria', 'NG', "cote d'ivoire").
 
     Args:
-        location (str): country name (case-insensitive).
-        year (int): year to load the initial age distribution for.
-        datafolder (str/Path): if provided, look for user CSVs named
-            ``age_data.csv``, ``birth_rate.csv``, ``death_rate.csv``,
-            ``pop_total.csv`` in this folder. Missing files fall back to
-            the bundled UN WPP data for ``location`` with a warning; the
-            demographic indicator is preserved for any file that IS
-            present so users can mix bundled and custom data.
+        location (str): the country
+        year (int): the year of the initial age distribution (default 2024)
+        datafolder (str/Path): a folder of the user's own data, used in place of the location's
+            for any of these files it holds: ``age_data.csv`` (columns ``AgeGrpStart``, and ``PopTotal``
+            in thousands), ``birth_rate.csv`` (``Time``, and ``CBR`` per 1,000), ``death_rate.csv``
+            (``Time``, ``Sex``, ``AgeGrpStart``, and ``mx`` per person), and ``pop_total.csv``
+            (``year``, ``pop_size``); with a warning for any that is missing
 
     Returns:
-        dict with the same keys as before (age_data, birth_rate, death_rate,
-        network_pars, pop_total, pop_by_age). Any indicator whose file is
-        missing AND whose bundled fallback also fails is returned as None,
-        and the caller (typically ``hpv.Sim``) is responsible for skipping
-        the corresponding module.
+        A dict of:
+
+        - ``age_data``: the people by single year of age, as ``ss.People(age_data=...)`` takes them (columns ``age``, ``value``)
+        - ``p_female``: the fraction of people who are female, by age (or 0.5 for the user's own ages)
+        - ``birth_rate``: for ``ss.Births``: the location's name, or the user's table (per 1,000)
+        - ``death_rate``: for ``ss.Deaths``: the location's name, or the user's table
+        - ``network_pars``: the sexual network's parameters (the defaults: these are not by location)
+        - ``pop_total``: the population by year (columns ``year``, ``pop_size``), for ``hpv.AgeMigration``
+        - ``pop_by_age``: the population by year, single year of age, and sex (columns ``year``, ``age``, ``male``, ``female``), for ``hpv.AgeMigration``
     """
-    location = location.lower()
+    year = int(sc.ifelse(year, 2024))
+    if not data_years[0] <= year <= data_years[-1]:
+        errormsg = f'hpv.load_country: year={year} is outside the years of the UN World Population Prospects ({data_years[0]} to {data_years[-1]})'
+        raise ValueError(errormsg)
+    pop_by_age = pop_by_year(location)
+
+    age_data = _user_file(datafolder, 'age_data.csv')
+    if age_data is not None:
+        ages = age_data['AgeGrpStart'].to_numpy(dtype=float)
+        age_data = pd.DataFrame(dict(age=np.append(ages, ages[-1] + 1), value=np.append(age_data['PopTotal'] * 1e3, 0))) # In thousands; the last age is a single year
+        p_female = 0.5
+    else:
+        start = pop_by_age[pop_by_age['year'] == year]
+        counts = (start['male'] + start['female']).to_numpy()
+        age_data = pd.DataFrame(dict(age=np.arange(max_age + 1), value=np.append(counts, 0)))
+        p_female = pd.Series(np.divide(start['female'].to_numpy(), counts, out=np.full(len(counts), 0.5), where=counts > 0), index=start['age'].to_numpy())
+
+    pop_total = _user_file(datafolder, 'pop_total.csv')
+    if pop_total is None:
+        totals = pop_by_age.groupby('year')[['male', 'female']].sum().sum(axis=1)
+        pop_total = pd.DataFrame(dict(year=totals.index.values, pop_size=totals.values))
 
     return dict(
-        age_data=_age_data(location, year=year, datafolder=datafolder),
-        birth_rate=_birth_rate(location, datafolder=datafolder),
-        death_rate=_death_rate(location, datafolder=datafolder),
-        network_pars=_network_pars(location),
-        pop_total=_pop_total(location, datafolder=datafolder),
-        pop_by_age=_pop_by_age(location),
+        age_data     = age_data,
+        p_female     = p_female,
+        birth_rate   = sc.ifelse(_user_file(datafolder, 'birth_rate.csv'), location),
+        death_rate   = sc.ifelse(_user_deaths(datafolder), location),
+        network_pars = dict(NetworkPars()),
+        pop_total    = pop_total,
+        pop_by_age   = pop_by_age,
     )
 
 
-def _datafile(datafolder, name):
-    """Path to a datafolder CSV if it exists; None otherwise."""
+def pop_by_year(location):
+    """
+    The population of a location by year (1950 to 2100), single year of age (0 to 104), and sex:
+    columns ``year``, ``age``, ``male``, ``female`` (see the module's docstring for how)
+    """
+    by_sex = dict(male=[], female=[]) # For each sex, the counts by single year of age (columns) in each year of the data (rows)
+    for data_year in data_years:
+        try:
+            pop = ss.population(location, year=int(data_year)).metadata
+        except KeyError as E: # The place is not known: Starsim's message suggests the nearest names
+            errormsg = f'hpv.load_country: location "{location}" not recognized: {E}'
+            raise ValueError(errormsg) from E
+        by_sex['male'].append(single_years(pop.ages, pop.counts - pop.female))
+        by_sex['female'].append(single_years(pop.ages, pop.female))
+
+    years = np.arange(data_years[0], data_years[-1] + 1)
+    out = pd.DataFrame(dict(year=np.repeat(years, max_age), age=np.tile(np.arange(max_age), len(years))))
+    for sex, counts in by_sex.items():
+        out[sex] = along_cohorts(np.array(counts), data_years, years).ravel()
+    return out
+
+
+def single_years(edges, counts):
+    """ Counts by age group (the lower edge of each; the last ends at ``max_age``) split into single years of age, smoothly: a monotone cubic through the cumulative counts """
+    cumulative = PchipInterpolator(np.append(edges, max_age), np.append(0, np.cumsum(counts)))
+    return np.diff(cumulative(np.arange(max_age + 1)))
+
+
+def along_cohorts(counts, data_years, years):
+    """
+    Counts by single year of age (columns) in each year of the data (rows), interpolated to each of ``years``
+    along birth cohorts: the people aged a in year y, k years after the data year before it, are between those
+    aged a-k then and those aged a+(gap-k) in the next. Those born since the year before are taken from the next
+    alone, and those too old to follow to the next are interpolated in place.
+    """
+    n_ages = counts.shape[1]
+    ages = np.arange(n_ages)
+    out = np.empty((len(years), n_ages))
+    for i, year in enumerate(years):
+        j = min(np.searchsorted(data_years, year, side='right') - 1, len(data_years) - 2) # The data year before (or at) this one
+        before, after = counts[j], counts[j+1]
+        k, gap = year - data_years[j], data_years[j+1] - data_years[j]
+        w = k / gap
+        age_before, age_after = ages - k, ages + gap - k # The ages of this year's people in the data years before and after
+        follow = age_after < n_ages
+        out[i] = (1 - w) * before + w * after # In place, for those too old to follow
+        born = follow & (age_before < 0)
+        both = follow & (age_before >= 0)
+        out[i, born] = after[age_after[born]]
+        out[i, both] = (1 - w) * before[age_before[both]] + w * after[age_after[both]]
+    return out
+
+
+def _user_deaths(datafolder):
+    """ The user's death rates, by sex (without any rows for both sexes) """
+    df = _user_file(datafolder, 'death_rate.csv')
+    return None if df is None else df[df['Sex'].isin(['Male', 'Female'])]
+
+
+def _user_file(datafolder, filename):
+    """ The user's table in ``datafolder``, if it has the file; None (with a warning) if not """
     if datafolder is None:
         return None
-    path = sc.path(datafolder) / name
-    return path if path.exists() else None
-
-
-def _warn_missing_indicator(indicator, filename, datafolder):
-    """Warn that a datafolder indicator is missing (bundle fallback used)."""
-    import warnings
-    warnings.warn(
-        f'hpv.load_country: {indicator} file {filename!r} not found in '
-        f'datafolder {sc.path(datafolder)!s}; falling back to bundled UN '
-        f'WPP data for the location.',
-        stacklevel=3,
-    )
-
-
-def _age_data(location, year=None, datafolder=None):
-    """Reshape the age distribution to a (age, value) long-form DataFrame."""
-    csv = _datafile(datafolder, 'age_data.csv')
-    if datafolder is not None and csv is None:
-        _warn_missing_indicator('age_data', 'age_data.csv', datafolder)
-    arr = _loaders.get_age_distribution(location=location, year=year,
-                                        age_datafile=str(csv) if csv else None)
-    return pd.DataFrame({
-        'age': arr[:, 0].astype(int),
-        'value': arr[:, 2].astype(float),
-    })
-
-
-def _birth_rate(location, datafolder=None):
-    """Birth rates as [Year, CBR] for ``ss.Births``. CBR is per 1000."""
-    csv = _datafile(datafolder, 'birth_rate.csv')
-    if datafolder is not None and csv is None:
-        _warn_missing_indicator('birth_rate', 'birth_rate.csv', datafolder)
-    raw = _loaders.get_birth_rates(location=location,
-                                   birth_datafile=str(csv) if csv else None)
-    return pd.DataFrame({
-        'Year': np.asarray(raw['year'], dtype=int),
-        'CBR': np.asarray(raw['cbr'], dtype=float),
-    })
-
-
-def _death_rate(location, datafolder=None):
-    """Death rates as ``ss.Deaths``-shaped UN-style columns."""
-    csv = _datafile(datafolder, 'death_rate.csv')
-    if csv is not None:
-        df = pd.read_csv(csv)
-    else:
-        if datafolder is not None:
-            _warn_missing_indicator('death_rate', 'death_rate.csv', datafolder)
-        df = _loaders.map_entries(_loaders.load_file(_loaders.files.death), location)
-    df = df[df['Sex'].isin(('Male', 'Female'))]  # drop 'Total'
-    return pd.DataFrame({
-        'Time': df['Time'].astype(int).values,
-        'AgeGrpStart': df['AgeGrpStart'].astype(int).values,
-        'Sex': df['Sex'].values,
-        'mx': df['mx'].astype(float).values * 1000.0,  # per-1 to per-1000
-    })
-
-
-def _network_pars(location, pars=None, **kwargs):
-    """Return the flat ``NetworkPars`` dict for ``location`` with overrides.
-    Location is currently unused (see ``_default_network_pars``)."""
-    return _default_network_pars(location, pars=pars, **kwargs)
-
-
-def _pop_total(location, datafolder=None):
-    """Total population trajectory: DataFrame [year, pop_size]."""
-    csv = _datafile(datafolder, 'pop_total.csv')
-    if datafolder is not None and csv is None:
-        _warn_missing_indicator('pop_total', 'pop_total.csv', datafolder)
-    df = _loaders.get_total_pop(location=location,
-                                pop_datafile=str(csv) if csv else None)
-    return pd.DataFrame({
-        'year': np.asarray(df['year'], dtype=int),
-        'pop_size': np.asarray(df['pop_size'], dtype=float),
-    })
-
-
-def _pop_by_age(location):
-    """Age pyramid over time: DataFrame [year, age, male, female].
-
-    Wraps ``get_age_distribution_over_time`` which already renames columns to
-    year/age/male/female and scales counts to real-world units (× 1000).
-    """
-    df = _loaders.get_age_distribution_over_time(location=location)
-    return df[['year', 'age', 'male', 'female']].copy()
+    path = sc.path(datafolder) / filename
+    if not path.exists():
+        ss.warn(f'hpv.load_country: {filename} not found in datafolder {path.parent}, so the location\'s own data are used')
+        return None
+    return pd.read_csv(path)

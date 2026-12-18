@@ -42,16 +42,16 @@ dependencies = [
     'numpy',
     'pandas>=2.0.0',
     'sciris>=3.0.0',
-    'starsim>=3.6,<4',  # 3.6 disallows float(TimePar); verified against 3.6.0
+    'starsim>=4.0.0',
     'matplotlib',
-    'optuna',  # not imported directly, but hpv.Calibration subclasses ss.Calibration and starsim ships optuna only as an optional extra
+    'optuna',  # not imported directly, but sim.fit(method='optuna') uses it and starsim ships optuna only as an optional extra
 ]
 
 [project.optional-dependencies]
-hiv = ['stisim>=1.6.1']  # HIV-HPV co-infection (hpvsim/hiv.py); optional since 3.2.0. 1.6.1 for age_bins/sex_keys=None
+hiv = ['stisim>=2.0.0']  # HIV-HPV co-infection (hpvsim/hiv.py); optional since 3.2.0. 2.0.0 for STIsim's declared HIV, on Starsim 4
 
 [project.scripts]
-hpvsim-download-data = "hpvsim.data.downloaders:download_data"
+hpvsim-download-data = "hpvsim.data:download_data_cli" # No longer needed; kept so that scripts and CI that run it still work
 
 [project.urls]
 "Website" = "https://hpvsim.org"

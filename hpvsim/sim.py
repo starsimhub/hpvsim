@@ -56,11 +56,19 @@ class Sim(ss.Sim):
         (``hpv.HIV_incidence``) plus a coverage-based ``sti.ART``
         intervention (ART data is mandatory in this mode);
         ``'transmission'`` drives HIV via network transmission instead
-        (``hpv.HIV_transmit``) with no auto-added ART. ``hiv_data=``
-        supplies the input data (a folder path or a dict with
-        ``{'incidence', 'art_coverage', 'init_prev'}``); ``hiv_pars=``
-        overrides the constructed HIV disease's pars. Mutually exclusive
-        with supplying your own HIV-family disease in ``diseases=``.
+        (``hpv.HIV_transmit``) with no auto-added ART. Either way, an
+        ``sti.HIVTest`` diagnoses everyone with HIV each step (unless one is
+        given). ``hiv_data=`` supplies the input data (a folder path or a
+        dict with ``{'incidence', 'art_coverage', 'init_prev'}``);
+        ``hiv_pars=`` overrides the constructed HIV disease's pars, and those
+        of HIV's effects on HPV (``hpv.HIVEffects``, added whenever the sim
+        has HIV). Mutually exclusive with supplying your own ``sti.HIV`` in
+        ``diseases=``.
+
+      data (list, dict, or DataFrame): calibration targets (see
+        ``hpv.data.loaders.load_calib_data``): the sim adds the analyzers they
+        need and runs past their last year, and ``sim.fit(loss=hpv.calibration.gof)``
+        fits the parameters given with bounds (``ss.par``) to them.
 
       v2_compat_demographics (bool, default ``False``):
         Forces discrete integer-age demographics for bit-for-bit
@@ -88,6 +96,7 @@ class Sim(ss.Sim):
         # the sc.mergedicts(pars, kwargs) precedence used further down.
         pars = sc.mergedicts(pars)  # Copy, so the caller's dict isn't mutated.
         location = sc.ifelse(location, pars.pop('location', None))
+        total_pop = sc.ifelse(total_pop, pars.pop('total_pop', None)) # Likewise, since a location fills it in
         # location=None: uniform ages, no vitals, no auto pop scaling.
         if location is None:
             country = None
@@ -103,11 +112,11 @@ class Sim(ss.Sim):
             if total_pop is None:
                 total_pop = country['age_data']['value'].sum()
         people = kwargs.pop('people', None)
-        copy_inputs = kwargs.pop('copy_inputs', True)
         sim_data = kwargs.pop('data', None)
         if people is None:
-            age_data = country['age_data'] if country is not None else None
-            people = ss.People(n_agents, age_data=age_data,
+            age_data = country['age_data'] if country is not None else ss.uniform(0, 60) # Without a location, uniform ages, not ss.People's default (the world's)
+            p_female = country['p_female'] if country is not None else 0.5
+            people = ss.People(n_agents, age_data=age_data, p_female=p_female,
                                extra_states=[ss.BoolArr('fine', default=False)])
 
         user_diseases = sc.tolist(kwargs.pop('diseases', None))
@@ -126,9 +135,13 @@ class Sim(ss.Sim):
 
         # Autoconstruct HIV and ART if model_hiv=True.
         auto_interventions = []
+        effects_pars = {}
         if model_hiv:
             sti = misc.import_stisim()
-            from .hiv import HIV_incidence, HIV_transmit
+            from .hiv import HIV_incidence, HIV_transmit, HIVEffects
+            effect_keys = HIVEffects().pars.keys()
+            effects_pars = {k: v for k, v in (hiv_pars or {}).items() if k in effect_keys} # HIV's effects on HPV, for the connector below
+            hiv_pars = {k: v for k, v in (hiv_pars or {}).items() if k not in effect_keys}
             if any(isinstance(d, sti.HIV) for d in other_diseases):
                 raise ValueError(
                     'model_hiv= is mutually exclusive with supplying your own HIV '
@@ -157,6 +170,9 @@ class Sim(ss.Sim):
                 hiv_disease = HIV_transmit(init_prev_data=(data.get('init_prev') if data else None),
                                             pars=hiv_pars)
             other_diseases = other_diseases + [hiv_disease]
+            # No testing cascade: everyone with HIV is diagnosed each step, and scheduled for ART
+            if not any(isinstance(iv, sti.HIVTest) for iv in user_interventions):
+                auto_interventions.insert(0, sti.HIVTest(test_prob_data=1.0, dt_scale=False, name='hiv_dx_all'))
 
         if init_seeding not in ('exclusive', 'independent'):
             raise ValueError(
@@ -173,6 +189,13 @@ class Sim(ss.Sim):
                 'CrossImmunity in connectors= -- pass pars= to your instance directly.'
             )
         auto_connectors = [user_cross[0] if user_cross else CrossImmunity(pars=imm_pars)]
+
+        # HIV's effects on HPV, whenever the sim has HIV
+        hiv_cls = misc.hiv_class()
+        if hiv_cls is not None and any(isinstance(d, hiv_cls) for d in other_diseases):
+            from .hiv import HIVEffects
+            if not any(isinstance(c, HIVEffects) for c in user_connectors):
+                auto_connectors.append(HIVEffects(pars=effects_pars))
 
         if hpv_instances:
             hpv_diseases = hpv_instances  # override path; these manage their own init_prev
@@ -230,20 +253,24 @@ class Sim(ss.Sim):
                 demographics = []  # bare Sim: no births/deaths/migration
             else:
                 births_cls = hpv.AnnualBirths if v2_compat_demographics else hpv.Births
-                # Trim the ~1950-2100 table to the sim window (+/-1yr interp pad).
-                death_rate = country['death_rate']
-                death_rate = death_rate[
-                    (death_rate['Time'] >= int(start) - 1)
-                    & (death_rate['Time'] <= int(stop) + 1)
-                ]
+                birth_rate = country['birth_rate'] # The location's name, so Starsim reads its UN rates, or the user's table
+                births_per = None if isinstance(birth_rate, str) else 1000 # The user's crude birth rates are per 1,000 people
                 demographics = [
-                    births_cls(birth_rate=country['birth_rate']),
-                    ss.Deaths(death_rate=death_rate),
+                    births_cls(birth_rate=birth_rate, rate_per=births_per),
+                    ss.Deaths(death_rate=country['death_rate']), # Per person
                     hpv.AgeMigration(v2_compat=v2_compat_demographics),
                 ]
 
         analyzers = auto_analyzers + user_analyzers
         interventions = auto_interventions + user_interventions
+
+        # Calibration data: the analyzers it needs, and a sim that runs past its last year (see hpv.calibration.gof)
+        if sim_data is not None:
+            from . import calibration
+            sim_data = hpv.data.loaders.load_calib_data(sim_data)
+            analyzers += calibration.data_analyzers(sim_data, analyzers)
+            if len(sim_data):
+                stop = max(float(stop), int(float(sim_data.index.max())) + 1)
 
         # AgeMigration.init_pre reads sim.location to load country data.
         self.location = location.lower() if location is not None else None
@@ -259,8 +286,8 @@ class Sim(ss.Sim):
         mod_pars = {k: v for k, v in merged.items() if k not in sim_par_keys}
 
         super().__init__(
-            start=ss.years(start),
-            stop=ss.years(stop),
+            start=start,
+            stop=stop,
             dt=ss.years(dt),
             people=people,
             diseases=diseases,
@@ -271,10 +298,9 @@ class Sim(ss.Sim):
             interventions=interventions,
             pars=sim_pars,
             total_pop=total_pop,
-            copy_inputs=copy_inputs,
-            data=sim_data,
             **kwargs,
         )
+        self.calib_data = sim_data # Not ss.Sim's data=, which is by result name: HPVsim's is by its own targets
         if mod_pars:
             from .parameters import route_pars
             route_pars(self, mod_pars, verbose=False)
@@ -283,8 +309,8 @@ class Sim(ss.Sim):
         """Initialize the sim, then discretize initial ages if v2_compat_demographics is set.
 
         ``ss.People.init_vals()`` samples ages continuously from the UN
-        year-band histogram (each agent lands uniformly within its year bin,
-        e.g. an agent in the "age 5" bin gets a float in [5, 6)). When
+        age groups (each agent lands uniformly within its 5-year group,
+        e.g. an agent in the "5-9" group gets a float in [5, 10)). When
         ``v2_compat_demographics=True``, floor all initial agent ages to
         integers after sampling so the starting cohort lands at exact
         integer ages.

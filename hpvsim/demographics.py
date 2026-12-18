@@ -5,17 +5,18 @@ Sits alongside ``ss.Births`` and ``ss.Deaths`` in ``hpv.Sim``'s default
 demographics list.
 
 Algorithm — once per year:
-  1. Look up the target age pyramid for the current year (pop_by_age).
+  1. Look up the target age pyramid for the current year (pop_by_age, interpolated
+     between the years of the data, e.g. every 10 years for a location's).
   2. Compute ``scale = sim.n_agents / pop_at_sim_start`` (from pop_total).
-  3. For each (sex, integer age):
-       count_sim    = alive sim agents at this age and sex
-       count_target = target_pyramid[sex][age] * scale
+  3. For each (sex, age group of the data, e.g. 5-year groups for a location's):
+       count_sim    = alive sim agents in this group and sex
+       count_target = target_pyramid[sex][group] * scale
        diff         = round(count_target - count_sim)
-       if diff > 0:  add ``diff`` immigrants at this age (HPV-naive)
-       if diff < 0:  weight-pick ``|diff|`` agents at this age and request
+       if diff > 0:  add ``diff`` immigrants in this group (HPV-naive)
+       if diff < 0:  weight-pick ``|diff|`` agents in this group and request
                      their removal (treated as emigration)
 
-Annual cadence is enforced by ``dt=ss.year`` in ``__init__``: ``ss.Loop``
+Annual cadence is enforced by ``dt=ss.years(1)`` in ``__init__``: ``ss.loop.Loop``
 only fires ``step()`` at times in this module's ``t.tvec``, so it runs once
 per integer year regardless of sim.dt.
 
@@ -25,6 +26,8 @@ calendar year in a single pulse.
 import numpy as np
 import pandas as pd
 import starsim as ss
+
+from .utils import iter_hpv_modules
 
 
 __all__ = ['AgeMigration', 'Births', 'AnnualBirths']
@@ -42,14 +45,15 @@ class AgeMigration(ss.Demographics):
 
     Args:
         pop_total  (DataFrame): columns [year, pop_size]. If None, loaded from country data.
-        pop_by_age (DataFrame): columns [year, age, male, female]. If None, loaded from
-            country data.
+        pop_by_age (DataFrame): columns [year, age, male, female], where age is the lower
+            edge of each age group (the last is open-ended); interpolated between its years.
+            If None, loaded from country data.
     """
 
     def __init__(self, pars=None, pop_total=None, pop_by_age=None,
                  v2_compat=False, **kwargs):
-        # dt=ss.year makes ss.Loop fire step() once per year, whatever sim.dt is.
-        super().__init__(dt=ss.year)
+        # dt=ss.years(1) makes ss.loop.Loop fire step() once per year, whatever sim.dt is.
+        super().__init__(dt=ss.years(1))
         self.update_pars(pars, **kwargs)
         self._pop_total = pop_total                 # [year, pop_size] DataFrame; sets _scale and the data-year window.
         self._pop_by_age = pop_by_age               # [year, age, male, female] DataFrame; released once _pop_by_year is built.
@@ -57,14 +61,15 @@ class AgeMigration(ss.Demographics):
         self._scale = None
         self._n_imm = 0                             # Immigrants added this step (for results.new_immigrants).
         self._n_emi = 0                             # Emigrants requested this step (for results.new_emigrants).
-        self._pop_by_year = None                    # {year: per-year pyramid DataFrame}, built in init_pre.
+        self._pop_by_year = None                    # {year: {male, female}} target counts by age group, built in init_pre.
+        self._edges = None                          # The lower edge of each age group of the targets.
         # CRN-safe emigrant selection — domain set per call.
-        self._emi_select = ss.choice(replace=False)
+        self._emi_select = ss.random()
         # Per-band emigration hazard for fine agents; p set per band per call.
         self._fine_emi_bern = ss.bernoulli(p=0.0)
-        # Spreads year-N immigrants across [N, N+1) so cohorts don't age in lockstep.
+        # Spreads immigrants across their age group so cohorts don't age in lockstep.
         self._age_jitter = ss.uniform(low=0.0, high=1.0)
-        # Skips the jitter, so immigrants land at exact integer ages.
+        # Immigrants land at whole-year ages.
         self._v2_compat = v2_compat
         return
 
@@ -107,20 +112,21 @@ class AgeMigration(ss.Demographics):
                 if self._pop_by_age is None:
                     self._pop_by_age = cd['pop_by_age']
 
-            # Trim the ~1950-2101 table to the sim window (+/-1yr pad). Counts
-            # stay float64 so the targets step() rounds are unchanged.
-            lo = int(np.floor(sim_start_year)) - 1
-            hi = int(np.ceil(sim_stop_year)) + 1
+            # The targets for each year of the sim window (+/-1yr pad) within the
+            # years of the data, interpolated between them (e.g. every 10 years).
             pba = self._pop_by_age
-            pba = pba[(pba['year'] >= lo) & (pba['year'] <= hi)]
+            wide = {sex: pba.pivot_table(index='year', columns='age', values=sex, aggfunc='sum').sort_index()
+                    for sex in ('male', 'female')}
+            data_years = wide['male'].index.to_numpy(dtype=float)
+            self._edges = wide['male'].columns.to_numpy(dtype=float)
+            lo = max(int(np.floor(sim_start_year)) - 1, int(np.ceil(data_years[0])))
+            hi = min(int(np.ceil(sim_stop_year)) + 1, int(np.floor(data_years[-1])))
             self._pop_by_year = {}
-            for y, grp in pba.groupby('year'):
-                g = grp.sort_values('age')
-                self._pop_by_year[int(y)] = dict(
-                    age=g['age'].to_numpy(dtype=np.int32),
-                    male=g['male'].to_numpy(dtype=np.float64),
-                    female=g['female'].to_numpy(dtype=np.float64),
-                )
+            for y in range(lo, hi + 1):
+                self._pop_by_year[y] = {
+                    sex: np.array([np.interp(y, data_years, wide[sex][age].to_numpy(dtype=np.float64)) for age in wide[sex].columns])
+                    for sex in ('male', 'female')
+                }
             self._pop_by_age = None  # only needed to build the lookup
 
         # Recomputed each init_pre since n_agents or start may change.
@@ -148,7 +154,7 @@ class AgeMigration(ss.Demographics):
     def step(self):
         """Pin age x sex pyramid to the target for the current year.
 
-        Called once per integer year (module dt=ss.year gates firing via Loop).
+        Called once per integer year (module dt=ss.years(1) gates firing via Loop).
         """
         sim = self.sim
         year = int(sim.t.now('year'))
@@ -159,7 +165,9 @@ class AgeMigration(ss.Demographics):
         if pat_year is None:
             return
 
-        ages_data = pat_year['age']
+        edges = self._edges
+        widths = np.append(np.diff(edges), np.diff(edges)[-1:] if len(edges) > 1 else 1.0) # The last group is open-ended: as wide as the one before
+        band_of = lambda age: np.searchsorted(edges, age, side='right') - 1 # The age group of each age (-1 if younger than the first)
 
         people = sim.people
         # Snapshot alive UIDs so masks stay aligned as immigrants are added. Fine
@@ -169,8 +177,7 @@ class AgeMigration(ss.Demographics):
             snap_uids = all_alive[~people.fine[all_alive]]
         else:
             snap_uids = all_alive
-        # age is float32 — cast to int for integer-bin lookup; female is already bool.
-        ages = people.age[snap_uids].astype(int)
+        bands = band_of(people.age[snap_uids])
         female = people.female[snap_uids]
 
         # Fine agents still need the same per-capita emigration rate as real
@@ -179,7 +186,7 @@ class AgeMigration(ss.Demographics):
             np.asarray(people.fine[all_alive], dtype=bool).any())
         if has_fine:
             fine_uids = all_alive[np.asarray(people.fine[all_alive], dtype=bool)]
-            fine_ages = people.age[fine_uids].astype(int)
+            fine_bands = band_of(people.age[fine_uids])
             fine_female = np.asarray(people.female[fine_uids], dtype=bool)
 
         n_imm_total = 0
@@ -196,14 +203,14 @@ class AgeMigration(ss.Demographics):
             sex_is_female = (sex_label == 'female')
             target_counts = pat_year[sex_label] * self._scale
 
-            for age, target in zip(ages_data, target_counts):
-                in_band = sex_mask & (ages == age)
+            for band, target in enumerate(target_counts):
+                in_band = sex_mask & (bands == band)
                 count_sim = int(in_band.sum())
                 diff = int(round(target - count_sim))
 
                 if diff > 0:
                     # Under-target: queue ``diff`` immigrants for this band.
-                    imm_age_chunks.append(np.full(diff, age, dtype=float))
+                    imm_age_chunks.append(np.full((diff, 2), [edges[band], widths[band]]))
                     imm_female_chunks.append(np.full(diff, sex_is_female, dtype=bool))
                     n_imm_total += diff
                 elif diff < 0:
@@ -215,23 +222,24 @@ class AgeMigration(ss.Demographics):
                     if has_fine and count_sim > 0:
                         p_band = min((-diff) / count_sim, 1.0)
                         fmask = ((fine_female if sex_is_female else ~fine_female)
-                                 & (fine_ages == age))
+                                 & (fine_bands == band))
                         self._emigrate_fine(fine_uids[fmask], p_band)
 
         if n_imm_total > 0:
             new_uids = people.grow(n_imm_total)
-            # ages_at_arrival is the integer lower bound of each immigrant's band.
-            ages_at_arrival = np.concatenate(imm_age_chunks)
-            if not self._v2_compat:
-                ages_at_arrival = ages_at_arrival + self._age_jitter.rvs(new_uids)
-            people.age[new_uids] = ages_at_arrival
+            # Each immigrant's age is uniform within its group: whole years with v2_compat.
+            lower, width = np.concatenate(imm_age_chunks).T
+            offset = self._age_jitter.rvs(new_uids) * width
+            if self._v2_compat:
+                offset = np.floor(offset)
+            people.age[new_uids] = lower + offset
             people.female[new_uids] = np.concatenate(imm_female_chunks)
 
         self._n_imm = n_imm_total
         self._n_emi = n_emi_total
         return
 
-    def update_results(self):
+    def record_events(self):
         """Store immigrant/emigrant counts for this timestep."""
         self.results.new_immigrants[self.ti] = self._n_imm
         self.results.new_emigrants[self.ti] = self._n_emi
@@ -254,8 +262,8 @@ class AgeMigration(ss.Demographics):
         if n <= 0 or len(band_uids) == 0:
             return
         n_pick = min(int(n), len(band_uids))
-        self._emi_select.set(a=band_uids)
-        chosen_uids = ss.uids(self._emi_select.rvs(n_pick))
+        keys = self._emi_select.rvs(band_uids) # The n_pick smallest of a random number for each is n_pick chosen at random
+        chosen_uids = band_uids[np.argpartition(keys, n_pick - 1)[:n_pick]]
         self.sim.people.request_removal(chosen_uids)
         return
 
@@ -276,10 +284,8 @@ class AgeMigration(ss.Demographics):
         if len(chosen) == 0:
             return
         pending = np.ones(len(chosen), dtype=bool)
-        for dis in self.sim.diseases.values():
-            canc = getattr(dis, 'cancerous', None)
-            if canc is not None:
-                pending &= ~np.asarray(canc[chosen], dtype=bool)
+        for dis in iter_hpv_modules(self.sim):
+            pending &= ~np.asarray(dis.cancerous[chosen], dtype=bool)
         to_remove = chosen[pending]
         if len(to_remove):
             self.sim.people.request_removal(to_remove)
@@ -307,7 +313,7 @@ class AnnualBirths(Births):
 
     Standard ``ss.Births`` distributes births evenly across all steps. This
     subclass fires a single birth pulse at each integer year boundary by giving
-    the module an annual Timeline (``dt=ss.year``). ``ss.Loop`` then only calls
+    the module an annual Timeline (``dt=ss.years(1)``). ``ss.loop.Loop`` then only calls
     ``step()`` once per calendar year, and because ``self.t.dt`` equals
     ``ss.years(1)``, ``get_births()`` naturally computes the full annual
     probability rather than a per-quarter fraction.
@@ -342,8 +348,8 @@ class AnnualBirths(Births):
     """
 
     def __init__(self, pars=None, **kwargs):
-        # An annual Timeline makes ss.Loop fire once per year, and self.t.dt ==
+        # An annual Timeline makes ss.loop.Loop fire once per year, and self.t.dt ==
         # ss.years(1) makes get_births() compute the full annual probability.
         import sciris as sc
-        pars = sc.mergedicts({'dt': ss.year}, pars)
+        pars = sc.mergedicts({'dt': ss.years(1)}, pars)
         super().__init__(pars=pars, **kwargs)

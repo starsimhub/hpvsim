@@ -2,7 +2,7 @@
 
 ``SimPars`` subclasses ``ss.SimPars`` with HPV-specific defaults.
 ``GenotypePars`` holds per-genotype natural-history defaults (durations,
-severity functions, immunity, age risk) consumed by ``HPV(ss.Infection)``;
+severity functions, immunity, age risk) consumed by ``HPV(ss.AgentDisease)``;
 ``get_genotype_pars(genotype)`` is the factory multi-genotype consumers
 use to look up defaults by name. Supports the four canonical genotypes:
 ``hpv16``, ``hpv18``, ``hi5`` (high-risk-5 pool), and ``ohr`` (other
@@ -47,8 +47,7 @@ class SimPars(ss.SimPars):
     def __init__(self, **kwargs):
         super().__init__()
         self.n_agents  = 10_000
-        self.total_pop = None  # If set, pop_scale = total_pop / n_agents.
-        self.pop_scale = None  # Computed at init if total_pop is set.
+        self.total_pop = None  # If set, sim.pop_scale = total_pop / n_agents.
 
         self.start     = ss.years(1990)
         self.stop      = ss.years(2060)
@@ -131,13 +130,13 @@ def _lognorm_yr(spec):
     """Build a duration ``ss.Dist`` from a ``(mean, std)`` tuple in years.
 
     ``std == 0`` returns ``ss.constant(ss.years(mean))`` because
-    ``lognorm_ex`` is undefined for zero variance; both branches carry
+    ``ss.lognormal`` is undefined for zero variance; both branches carry
     ``ss.years`` units so ``_validate_duration_units`` passes.
     """
     mean, std = spec
     if std == 0:
         return ss.constant(ss.years(mean))
-    return ss.lognorm_ex(mean=ss.years(mean), std=ss.years(std))
+    return ss.lognormal(mean=ss.years(mean), std=ss.years(std))
 
 
 class GenotypePars(ss.Pars):
@@ -308,20 +307,20 @@ class NetworkPars(sc.objdict):
         self.m_cross_layer = 0.760
         self.f_cross_layer = 0.185
 
-        self.debut_f = ss.normal(loc=15.0, scale=2.1)
-        self.debut_m = ss.normal(loc=17.6, scale=1.8)
+        self.debut_f = ss.normal(mean=15.0, std=2.1)
+        self.debut_m = ss.normal(mean=17.6, std=1.8)
 
         # Concurrent-partner-count Poisson lambda; +1 shift applied in network.
-        self.m_partners_marital = ss.poisson(lam=0.01)
-        self.m_partners_casual  = ss.poisson(lam=0.5)
-        self.f_partners_marital = ss.poisson(lam=0.01)
-        self.f_partners_casual  = ss.poisson(lam=0.5)
+        self.m_partners_marital = ss.poisson(mean=0.01)
+        self.m_partners_casual  = ss.poisson(mean=0.5)
+        self.f_partners_marital = ss.poisson(mean=0.01)
+        self.f_partners_casual  = ss.poisson(mean=0.5)
 
         self.acts_marital = _nbinom_mean_k(mean=80, k=40)
         self.acts_casual  = _nbinom_mean_k(mean=50, k=5)
 
         self.dur_pship_marital = _nbinom_mean_k(mean=80, k=3)
-        self.dur_pship_casual  = ss.lognorm_ex(mean=1, std=2)
+        self.dur_pship_casual  = ss.lognormal(mean=1, std=2)
 
         # Acts ramp linearly: debut_ratio -> 1.0 at peak -> retirement_ratio, then 0.
         self.age_act_pars_marital = ss.Pars(peak=30, retirement=100, debut_ratio=0.5, retirement_ratio=0.1)
@@ -349,10 +348,8 @@ def expanddict(flat):
 def par_registry():
     """Category -> par-name-set (built lazily; lightweight).
 
-    No 'hiv' category: HIV's pars overlap HPV's on 'beta'/'init_prev' (both
-    inherited from stisim's BaseSTIPars), so a bare-key broadcast would
-    silently also flip on HIV transmission (e.g. bare beta= turning on
-    hiv.pars.beta from its 0 default). The scoped hiv=dict(...) form in
+    No 'hiv' category: HIV's pars overlap HPV's (e.g. 'init_prev'), so a
+    bare-key broadcast would silently change HIV too. The scoped hiv=dict(...) and hiv_effects=dict(...) forms in
     route_pars does NOT consult this registry -- it dispatches directly by
     instance name -- so scoped/hiv_pars= routing is unaffected.
     """
@@ -375,7 +372,7 @@ def route_pars(sim, pars=None, calib_pars=None, verbose=True, strict=True, **_):
 
     A top-level key is either:
       - Scoped: matches a live HPV genotype's name, the HIV disease's name
-        (``'hiv'``), or ``cross_immunity``/``network`` (aliases
+        (``'hiv'``), HIV's effects on HPV (``'hiv_effects'``), or ``cross_immunity``/``network`` (aliases
         ``crossimmunity``/``sexualnetwork``). Routed to that instance's pars
         via ONE ``instance.pars.update(value)`` call -- starsim's own
         ``Pars.update()`` handles arbitrarily nested overrides natively
@@ -406,15 +403,19 @@ def route_pars(sim, pars=None, calib_pars=None, verbose=True, strict=True, **_):
 
     if hasattr(sim, 'diseases') and sim.diseases is not None:
         diseases = {d.name: d for d in sim.diseases.values() if isinstance(d, disease_types)}
-        connectors = [c for c in sim.connectors.values() if isinstance(c, CrossImmunity)]
+        all_connectors = list(sim.connectors.values())
         networks = [n for n in sim.networks.values() if isinstance(n, SexualNetwork)]
     else:
         diseases = {d.name: d for d in sc.tolist(sim.pars.get('diseases'))
                     if isinstance(d, disease_types)}
-        connectors = [c for c in sc.tolist(sim.pars.get('connectors'))
-                      if isinstance(c, CrossImmunity)]
+        all_connectors = sc.tolist(sim.pars.get('connectors'))
         networks = [n for n in sc.tolist(sim.pars.get('networks'))
                     if isinstance(n, SexualNetwork)]
+    connectors = [c for c in all_connectors if isinstance(c, CrossImmunity)]
+    effects = [] # HIV's effects on HPV (hpv.HIVEffects)
+    if hiv_cls is not None:
+        from .hiv import HIVEffects
+        effects = [c for c in all_connectors if isinstance(c, HIVEffects)]
 
     registry = par_registry()
     # Split each top-level key into one of three buckets:
@@ -426,10 +427,10 @@ def route_pars(sim, pars=None, calib_pars=None, verbose=True, strict=True, **_):
     #                (any genotype, or 'hiv') but isn't in this particular
     #                sim; skip with a warning instead of raising, so one
     #                calibrated pars dict can drive a whole scenario sweep.
-    optional_scopes = set(GENOTYPE_KEYS) | {'hiv'}
+    optional_scopes = set(GENOTYPE_KEYS) | {'hiv', 'hiv_effects'}
     scoped, broadcast, absent = {}, {}, []
     for key, value in nested.items():
-        if key in diseases or key in ('cross_immunity', 'crossimmunity', 'network', 'sexualnetwork'):
+        if key in diseases or key in ('cross_immunity', 'crossimmunity', 'network', 'sexualnetwork') or (key == 'hiv_effects' and effects):
             scoped[key] = value
         elif key in optional_scopes:
             absent.append(key)
@@ -482,6 +483,9 @@ def route_pars(sim, pars=None, calib_pars=None, verbose=True, strict=True, **_):
                 raise ValueError(f'route_pars: {key!r} needs a SexualNetwork on the sim.')
             for n in networks:
                 n.pars.update(value)
+        elif key == 'hiv_effects':
+            for c in effects:
+                c.pars.update(value)
 
     if unmatched and strict:
         raise ValueError(f'route_pars: unrecognized par(s): {sorted(unmatched)}')

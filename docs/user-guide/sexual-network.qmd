@@ -24,7 +24,7 @@ Values above 1 are clipped with a warning, since the compounding formula otherwi
 
 Condom use is not a network parameter in v3; any protective effect has to be absorbed into `beta`.
 
-HPVsim ships country-specific demographic data (population, mortality, fertility, migration) and default product tables, but no network parameters and no epidemiological data — cancer-registry counts, HPV-prevalence surveys and behavioral surveys are yours to supply, either through `datafolder=` for calibration targets or through the network parameters above. Supplying local behavioral data is the highest-value change you can make to a country model.
+HPVsim uses country-specific demographic data (population, mortality, fertility, migration; from Starsim) and ships default product tables, but no network parameters and no epidemiological data — cancer-registry counts, HPV-prevalence surveys and behavioral surveys are yours to supply, either through `datafolder=` for calibration targets or through the network parameters above. Supplying local behavioral data is the highest-value change you can make to a country model.
 
 ## How to put local survey data into the network
 
@@ -35,10 +35,10 @@ import starsim as ss
 import hpvsim as hpv
 
 survey = dict(
-    debut_f = ss.normal(loc=17.0, scale=2.0),        # median age at first sex, women
-    debut_m = ss.normal(loc=18.5, scale=2.0),        # ... and men
-    f_partners_casual = ss.poisson(lam=0.2),         # extra concurrent casual partners
-    m_partners_casual = ss.poisson(lam=0.3),
+    debut_f = ss.normal(mean=17.0, std=2.0),          # median age at first sex, women
+    debut_m = ss.normal(mean=18.5, std=2.0),          # ... and men
+    f_partners_casual = ss.poisson(mean=0.2),        # extra concurrent casual partners
+    m_partners_casual = ss.poisson(mean=0.3),
     acts_casual = ss.nbinom(n=5, p=5/(5+30)),        # mean 30 acts per year
 )
 
@@ -49,7 +49,7 @@ sim.run()
 net = sim.networks.sexualnetwork
 print('marital pairs in 2020:', net.n_pairs_in_layer('m'))
 print('casual pairs in 2020: ', net.n_pairs_in_layer('c'))
-print('per-act [f2m, m2f]:   ', sim.diseases.hpv16.validate_beta()['sexualnetwork'])
+print('per-act [f2m, m2f]:   ', sim.diseases.hpv16.route_betas()['sexualnetwork'])
 print('HPV prevalence in 2020:', round(float(sim.results.all_hpv.prevalence[-1]), 3))
 ```
 

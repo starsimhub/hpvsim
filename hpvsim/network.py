@@ -3,7 +3,7 @@
 Multi-layer heterosexual partnership network. A single ``SexualNetwork``
 instance holds all partnership layers (e.g. marital ``m`` + casual ``c``)
 in one ``edges`` table tagged by ``layer_id``. ``debut`` and ``participant``
-are inherited from ``ss.SexualNetwork`` as single per-agent values shared
+are inherited from ``ss.SexualNet`` as single per-agent values shared
 across all layers. ``step()`` dissolves all pairs (single ``end_pairs`` on
 the combined edges table) and then forms new pairs per layer in sequence,
 so no sibling-network coordination is needed.
@@ -14,10 +14,36 @@ holds each row's male age-band label. See ``_add_pairs_for_layer``, which
 takes the female bin's column and indexes it by male bin.
 """
 
+import sys
 import numpy as np
 import starsim as ss
 
 from .parameters import NETWORK_LAYERS, NetworkPars
+
+
+def is_mf_network(net):
+    """Whether a network has partnerships between men and women (its ``sides`` are male and female), as
+    ``hpv.SexualNetwork``, ``ss.SexualNet`` and STIsim's sexual networks do, whichever partner is ``p1``"""
+    sides = getattr(net, 'sides', None) or {}
+    return sorted(sides.values()) == ['female', 'male'] and not getattr(net, 'one_way', False)
+
+
+def init_network_states(net):
+    """Draw a network's per-agent states (e.g. debut) if the network is not initialized yet.
+
+    Diseases are initialized before networks, so code that needs these states while seeding (or growing
+    multiscale agents at seeding) calls this first. STIsim's networks provide ``init_post()`` for this (it runs
+    once); other networks draw them in ``set_network_states()``, only for agents who have none.
+    """
+    if getattr(net, 'initialized', True):
+        return
+    sti = sys.modules.get('stisim') # Optional dependency: loaded if the network is one of its own
+    if sti is not None and isinstance(net, sti.BaseNetwork):
+        net.init_post()
+    elif hasattr(net, 'set_network_states'):
+        net.set_network_states()
+    return
+
 
 # Runtime layer keys → NetworkPars suffix.
 _LAYER_SUFFIX = {'m': 'marital', 'c': 'casual'}
@@ -53,7 +79,7 @@ def _age_scale_acts(acts, age_act_pars, age_f, age_m, debut_f, debut_m):
     return scaled
 
 
-class SexualNetwork(ss.SexualNetwork):
+class SexualNetwork(ss.SexualNet):
     """Multi-layer (marital ``m``, casual ``c``) heterosexual partnership network.
 
     Pars live flat on ``self.pars`` — see ``hpv.NetworkPars`` for the full
@@ -61,12 +87,6 @@ class SexualNetwork(ss.SexualNetwork):
     suffix; per-sex pars use ``_f`` / ``_m``. All Dist-typed pars are
     ``ss.Dist`` instances (no v2 dict form). ``init_pre`` groups them
     into ``self._layer_pars`` / ``self._debut`` for runtime access.
-
-    Overrides ``net_beta`` to compound the per-act probability across the
-    per-edge ``acts`` count: ``1 - (1 - edges.beta * disease_beta)^acts``.
-    The starsim base treats ``edges.beta`` as a final scalar
-    (``edges.beta * (1 - (1 - disease_beta)^acts)``); this override treats
-    it as a per-act probability multiplier.
     """
 
     def active(self, people):
@@ -86,12 +106,6 @@ class SexualNetwork(ss.SexualNetwork):
         if 'fine' in people.states:
             act = act & ~people.fine
         return act
-
-    def net_beta(self, disease_beta=None, inds=None, disease=None):
-        if inds is None:
-            inds = Ellipsis
-        p_per_act = self.edges.beta[inds] * disease_beta
-        return 1 - (1 - p_per_act) ** self.edges.acts[inds]
 
     def __init__(self, pars=None, **kwargs):
         super().__init__()
@@ -118,7 +132,7 @@ class SexualNetwork(ss.SexualNetwork):
                 cross_f=ss.bernoulli(p=0.5, name=f'{lkey}_cross_f'),
                 cross_m=ss.bernoulli(p=0.5, name=f'{lkey}_cross_m'),
                 participate=ss.bernoulli(p=0.5, name=f'{lkey}_participate'),
-                choose_m=ss.choice(a=2, replace=False, name=f'{lkey}_choose_m'),
+                choose_m=ss.random(name=f'{lkey}_choose_m'),
             )
             for lkey in self.layers
         }
@@ -248,10 +262,9 @@ class SexualNetwork(ss.SexualNetwork):
             return ss.uids(), np.array([], dtype=int)
         p1 = np.asarray(self.edges.p1)[mask]
         p2 = np.asarray(self.edges.p2)[mask]
-        endpoints = np.concatenate([p1, p2])
-        partnered = ss.uids(np.unique(endpoints))
-        counts = np.bincount(endpoints)[partnered]
-        return partnered, counts
+        counts = np.bincount(np.concatenate([p1, p2]))
+        partnered = ss.uids(np.flatnonzero(counts))
+        return partnered, counts[partnered]
 
     def _other_layer_partner_uids(self, lkey):
         """ss.uids of agents partnered in any layer OTHER than ``lkey``.
@@ -264,7 +277,7 @@ class SexualNetwork(ss.SexualNetwork):
             return ss.uids()
         p1 = np.asarray(self.edges.p1)[mask]
         p2 = np.asarray(self.edges.p2)[mask]
-        return ss.uids(np.unique(np.concatenate([p1, p2])))
+        return ss.uids(np.flatnonzero(np.bincount(np.concatenate([p1, p2]))))
 
     def _participation_filter(self, inds, age, layer_probs, bins, dist):
         """Apply age-bin Bernoulli participation filter using ``dist`` (a
@@ -272,15 +285,8 @@ class SexualNetwork(ss.SexualNetwork):
         """
         if not len(inds):
             return np.array([], dtype=int)
-        age_bins = np.digitize(age[inds], bins=bins) - 1
-        participating = np.array([], dtype=int)
-        for ab in np.unique(age_bins):
-            bin_inds = inds[age_bins == ab]
-            dist.set(p=float(layer_probs[ab]))
-            participating = np.concatenate(
-                [participating, dist.filter(bin_inds)]
-            )
-        return participating
+        dist.set(p=np.asarray(layer_probs, dtype=float)[np.digitize(age[inds], bins=bins) - 1])
+        return dist.filter(inds)
 
     def _add_pairs_for_layer(self, lkey):
         """Form new partnerships in layer ``lkey`` for one timestep.
@@ -325,9 +331,10 @@ class SexualNetwork(ss.SexualNetwork):
             dists['cross_m'].set(p=m_cross_p)
             f_winners = dists['cross_f'].filter(other_f)
             m_winners = dists['cross_m'].filter(other_m)
-            cross_winners = np.concatenate([f_winners, m_winners])
-            cross_losers = ss.uids(np.setdiff1d(other_uids, cross_winners))
-            eligible[cross_losers] = False
+            cross_winners = ss.uids(np.concatenate([f_winners, m_winners]))
+            still_eligible = eligible[cross_winners]
+            eligible[other_uids] = False
+            eligible[cross_winners] = still_eligible
 
         # Split eligible by sex.
         elig_uids = eligible.uids
@@ -382,11 +389,11 @@ class SexualNetwork(ss.SexualNetwork):
                     nm = f_selected.size
                 else:
                     f_selected = f_inds
-                norm_w = this_weighting_nonzero / this_weighting_nonzero.sum()
-                dists['choose_m'].set(a=len(this_weighting_nonzero), p=norm_w)
-                m_selected = m_participants[
-                    males_nonzero[dists['choose_m'].rvs(nm)]
-                ]
+                # Weighted sampling without replacement: the nm largest of log(u)/w, in random order.
+                m_candidates = m_participants[males_nonzero]
+                keys = np.log(dists['choose_m'].rvs(m_candidates)) / this_weighting_nonzero
+                top = np.argpartition(keys, -nm)[-nm:]
+                m_selected = m_candidates[top[np.argsort(keys[top])]]
                 paired_m[ss.uids(m_selected)] = True
                 m_arr = np.concatenate((m_arr, m_selected))
                 f_arr = np.concatenate((f_arr, f_selected))
@@ -412,13 +419,13 @@ class SexualNetwork(ss.SexualNetwork):
                 raw_acts, age_pars, age_f, age_m, debut_f, debut_m
             )
         acts = raw_acts * dt_yr
-        beta = np.ones(n_new)
+        weight = np.ones(n_new)
         start_ti = np.full(n_new, float(self.t.ti))
         layer_id = np.full(n_new, self._layer_idx[lkey], dtype=int)
         self.append(
             p1=f_uids,
             p2=m_uids,
-            beta=beta,
+            weight=weight,
             dur=dur,
             acts=acts,
             start_ti=start_ti,

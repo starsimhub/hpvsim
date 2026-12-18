@@ -142,7 +142,7 @@ def test_step_state_cancer_death_removes_agents(nathist_sim):
                 f'{int(alive_arr.sum())} cancer-death-scheduled agents still alive'
 
 
-def test_step_die_resets_bool_states():
+def test_on_death_resets_bool_states():
     """Dying agents have precin/cin/cancerous cleared (so result counts are accurate)."""
     sim = hpv.Sim(n_agents=500, location='nigeria',
                   start=1990, stop=2010, dt=0.25, rand_seed=0)
@@ -157,13 +157,13 @@ def test_step_die_resets_bool_states():
     mod.cin[test_uids[[1, 2, 3]]] = True
     mod.cancerous[test_uids[[2, 3]]] = True
 
-    mod.step_die(test_uids)
+    mod.on_death(test_uids)
 
-    assert not mod.precin[test_uids].any(), "precin not cleared after step_die"
-    assert not mod.cin[test_uids].any(), "cin not cleared after step_die"
-    assert not mod.cancerous[test_uids].any(), "cancerous not cleared after step_die"
-    assert not mod.infected[test_uids].any(), "infected not cleared after step_die"
-    assert not mod.susceptible[test_uids].any(), "susceptible not cleared after step_die"
+    assert not mod.precin[test_uids].any(), "precin not cleared after on_death"
+    assert not mod.cin[test_uids].any(), "cin not cleared after on_death"
+    assert not mod.cancerous[test_uids].any(), "cancerous not cleared after on_death"
+    assert not mod.infected[test_uids].any(), "infected not cleared after on_death"
+    assert not mod.susceptible[test_uids].any(), "susceptible not cleared after on_death"
 
 
 def test_hpv_has_raw_immunity_states():
@@ -351,20 +351,20 @@ def test_network_acts_age_modulated():
 
 
 def test_directional_beta_sets_per_network_pair():
-    """validate_beta() returns a dict keyed by network with [transf2m, transm2f].
+    """route_betas() returns a dict keyed by network with [transf2m, transm2f].
 
     Verifies the sex-asymmetric transmission rates flow into Starsim's
     betamap as the per-direction values it uses inside Infection.infect.
-    pars.beta is a plain scalar at rest; validate_beta() expands it.
+    pars.beta is a plain scalar at rest; route_betas() expands it.
     """
     sim = hpv.Sim(n_agents=100, start=1990, stop=1991, dt=1.0, rand_seed=0)
     sim.init()
     mod = sim.diseases.hpv16
     assert sc.isnumber(mod.pars.beta), \
         f'pars.beta should be a scalar at rest, got {type(mod.pars.beta)}'
-    beta = mod.validate_beta()
+    beta = mod.route_betas()
     assert isinstance(beta, dict), \
-        f'validate_beta() should return a per-network dict, got {type(beta)}'
+        f'route_betas() should return a per-network dict, got {type(beta)}'
     assert 'sexualnetwork' in beta, \
         f'beta missing sexualnetwork key; got keys {list(beta.keys())}'
     pair = beta['sexualnetwork']

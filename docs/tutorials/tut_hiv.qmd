@@ -136,7 +136,7 @@ HIV-negative people:
 ```{python}
 def prevalence_ratio(run):
     """HPV prevalence in HIV+ people, in HIV- people, and the ratio."""
-    h = run.results.hiv
+    h = run.results.hiv_effects
     pos, neg = float(h.hpv_prevalence_with_hiv[-1]), float(h.hpv_prevalence_no_hiv[-1])
     return pos, neg, (pos / neg if neg else float('nan'))
 

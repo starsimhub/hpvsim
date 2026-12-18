@@ -72,7 +72,7 @@ if str(_ROOT) not in sys.path:
 import stisim as sti  # noqa: E402
 import hpvsim as hpv  # noqa: E402
 from hpvsim.hpv import HPV  # noqa: E402
-from hpvsim.hiv import HIV, HIV_incidence  # noqa: E402
+from hpvsim.hiv import HIV_incidence  # noqa: E402
 from hpvsim.parameters import get_genotype_pars  # noqa: E402
 from hpvsim.cross_genotype import CrossImmunity  # noqa: E402
 from hpvsim.calibration import compute_gof  # noqa: E402
@@ -118,7 +118,7 @@ def _genotype_pars(dur_cin_scale, base_beta, tp_scale, cin_k_scale,
                                         base_beta * rb * rc._TRANSM2F]}}
         if dur_cin_scale != 1.0 or dur_cin_std_scale != 1.0:
             mean, std = rc._DUR_CIN[key]
-            d['dur_cin'] = ss.lognorm_ex(
+            d['dur_cin'] = ss.lognormal(
                 mean=ss.years(mean * dur_cin_scale),
                 std=ss.years(std * dur_cin_scale * dur_cin_std_scale))
         # cin_fn.k: base = Rwanda override (hi5/ohr) or genotype default,
@@ -144,9 +144,11 @@ def build_sim(seed, n_agents, start, stop, dur_cin_scale, base_beta,
     effects = sc.dcp(rc.RWANDA_HIV_EFFECTS)
     effects['rel_sev'] = {'lt200': rel_sev_lt200, 'gt200': rel_sev_gt200}
     effects['rel_sus'] = {'lt200': rel_sus_lt200, 'gt200': rel_sus_gt200}
-    connectors = [CrossImmunity(rel_sev_loc=rc.REL_SEV_LOC)]
-    hiv = HIV_incidence(incidence=rc.RWANDA_HIV_DATA['incidence'], init_prev_data=0.0,
-                        pars=rc.effects_to_hiv_pars(effects))
+    connectors = [
+        CrossImmunity(rel_sev=ss.normal(mean=rc.REL_SEV_LOC, std=0.2)), # Folded normal, as the default (std 0.2)
+        hpv.HIVEffects(**rc.effects_to_hiv_pars(effects)),
+    ]
+    hiv = HIV_incidence(incidence=rc.RWANDA_HIV_DATA['incidence'], init_prev_data=0.0)
     interventions = [sti.ART(coverage=hpv.data.reshape_art_coverage(rc.RWANDA_HIV_DATA['art_coverage']))]
     return hpv.Sim(
         location='rwanda', rand_seed=seed, n_agents=n_agents,
@@ -166,7 +168,7 @@ def build_sim(seed, n_agents, start, stop, dur_cin_scale, base_beta,
 class _Probe(ss.Analyzer):
     def init_pre(self, sim):
         self.hpv = [d for d in sim.diseases.values() if isinstance(d, HPV)]
-        self.hiv = next(d for d in sim.diseases.values() if isinstance(d, HIV))
+        self.hiv = sim.diseases.hiv
         super().init_pre(sim)
         n = len(sim.t.timevec)
         nb = len(_AGE_LABELS)

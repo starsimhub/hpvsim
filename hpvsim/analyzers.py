@@ -16,17 +16,17 @@ class by_age(ss.Analyzer):
     bin (e.g. ``cancers_20_25``, ``cancers_25_30``, ...). This lets
     starsim's ``finalize_results`` handle ``pop_scale`` multiplication
     automatically for count-shaped results (``scale=True``), and lets each
-    per-bin timeseries be annualized via ``ss.Result.annualize()``.
+    per-bin timeseries be annualized via ``ss.Result.resample('year')``.
 
     Supported keys:
 
-      - count (``scale=True``, annualize mean):
-        ``n_cancerous``, ``n_cin``, ``n_precin``, ``n_infected``, ``hpv``
-      - demographic denominators (``scale=True``, annualize mean):
-        ``n_alive``, ``n_females``, ``n_males``
-      - annual event flows (``scale=True``, annualize sum):
+      - counts (``kind='stock'``, scaled):
+        ``cancerous``, ``cin``, ``precin``, ``infected``, ``hpv``
+      - demographic denominators (``kind='stock'``, scaled):
+        ``alive``, ``n_females``, ``n_males``
+      - event flows (``kind='flow'``, scaled, summed when resampled):
         ``cancers``, ``cins``
-      - prevalences (``scale=False``, annualize mean, ratio in [0, 1]):
+      - prevalences (``kind='ratio'``, unscaled, averaged when resampled; in [0, 1]):
         ``hpv_prevalence``, ``cin_prevalence``, ``cancer_prevalence``,
         ``precin_prevalence``
 
@@ -38,7 +38,7 @@ class by_age(ss.Analyzer):
     Args:
         keys: result key (``'cancers'``) or list of keys.
         years: reporting-only filter for ``to_dataframe``. Storage is always
-            per-timestep so ``ss.Result.annualize`` can be applied. Scalar
+            per-timestep so ``ss.Result.resample("year")`` can be applied. Scalar
             or list of ints. Default None -> all sim years.
         edges: age bin edges. Default ``np.arange(0, 101, 5)``.
 
@@ -54,16 +54,16 @@ class by_age(ss.Analyzer):
 
     # Result-name -> BoolState attr, unioned across genotypes. Prevalent stocks.
     _COUNT_KEYS = {
-        'n_cancerous':   'cancerous',
-        'n_cin':         'cin',
-        'n_precin':      'precin',
-        'n_infected':    'infected',
+        'cancerous':   'cancerous',
+        'cin':         'cin',
+        'precin':      'precin',
+        'infected':    'infected',
         'hpv':           'infected',
     }
 
     # Result-name -> people attr, or None to count ``alive``.
     _DEMO_KEYS = {
-        'n_alive':   None,
+        'alive':   None,
         'n_females': 'female',
         'n_males':   'male',
     }
@@ -108,10 +108,6 @@ class by_age(ss.Analyzer):
     def _result_name(key, lo, hi):
         return f'{key}_{int(lo)}_{int(hi)}'
 
-    def _summarize_by(self, key):
-        # FLOW keys annualize by sum (event counts); COUNT/PREV by mean.
-        return 'sum' if key in self._FLOW_KEYS else 'mean'
-
     def init_pre(self, sim):
         from .hpv import HPV
         self.hpv_modules = [d for d in sim.diseases.values() if isinstance(d, HPV)]
@@ -121,18 +117,24 @@ class by_age(ss.Analyzer):
         super().init_results()
         defs = []
         for key in self.keys:
-            scale = (key in self._COUNT_KEYS or key in self._DEMO_KEYS
-                     or key in self._FLOW_KEYS)
-            sby = self._summarize_by(key)
+            kind = 'flow' if key in self._FLOW_KEYS else 'ratio' if key in self._PREV_KEYS else 'stock'
             for lo, hi, label in zip(self.edges[:-1], self.edges[1:], self.bin_labels):
                 defs.append(ss.Result(
                     self._result_name(key, lo, hi),
-                    dtype=float, scale=scale, summarize_by=sby,
+                    dtype=float, scale=kind != 'ratio', kind=kind,
                     label=f'{key} ({label})',
                 ))
         self.define_results(*defs)
 
+    def record_states(self):
+        """The stocks and prevalences, as at the start of the step"""
+        self._record([key for key in self.keys if key not in self._FLOW_KEYS])
+
     def step(self):
+        """The flows, over the step just taken"""
+        self._record([key for key in self.keys if key in self._FLOW_KEYS])
+
+    def _record(self, keys):
         ti = self.sim.ti
         people = self.sim.people
         alive = people.alive.values
@@ -140,7 +142,7 @@ class by_age(ss.Analyzer):
         female = people.female.values
         scale = getattr(people, 'scale', None)
         weights = scale.values if scale is not None else None
-        for key in self.keys:
+        for key in keys:
             if key in self._COUNT_KEYS:
                 attr = self._COUNT_KEYS[key]
                 state_any = np.zeros_like(alive)
@@ -202,10 +204,10 @@ class by_age(ss.Analyzer):
         annual_bins = []
         year_index = None
         for lo, hi in zip(self.edges[:-1], self.edges[1:]):
-            r = self.results[self._result_name(key, lo, hi)].annualize()
+            r = self.results[self._result_name(key, lo, hi)].resample('year', use_years=True) # Labeled by the calendar year each period covers (not its end, 1 January of the next)
             annual_bins.append(np.asarray(r.values))
             if year_index is None:
-                year_index = np.floor(np.asarray(r.timevec.years)).astype(int)
+                year_index = np.asarray(r.timevec)
         arr = np.stack(annual_bins, axis=1)
         df = pd.DataFrame(arr, columns=self.bin_labels,
                           index=pd.Index([float(y) for y in year_index], name='t'))
@@ -374,7 +376,7 @@ class age_pyramid(ss.Analyzer):
     def finalize_results(self):
         # people.scale-weighted counts * pop_scale = real-population units.
         super().finalize_results()
-        pop_scale = self.sim.pars.pop_scale
+        pop_scale = self.sim.pop_scale
         if pop_scale != 1.0:
             for date in self.age_pyramids:
                 self.age_pyramids[date] = self.age_pyramids[date] * pop_scale
@@ -468,7 +470,7 @@ class age_causal_infection(ss.Analyzer):
         self.age_cin = np.array(self.age_cin)
         self.age_cancer = np.array(self.age_cancer)
         # * pop_scale so weights.sum() is a real-population cancer count.
-        pop_scale = self.sim.pars.pop_scale
+        pop_scale = self.sim.pop_scale
         self.weights = np.array(self.weights) * pop_scale
         for k in self.dwelltime:
             self.dwelltime[k] = np.array(self.dwelltime[k])
@@ -483,7 +485,7 @@ class dalys(ss.Analyzer):
     """Incidence-based DALYs (YLL + YLD) from cervical cancer, by calendar year.
 
     YLL and YLD are attributed at the year of cancer onset (incidence-based),
-    weighted by ``people.scale`` and multiplied by ``sim.pars.pop_scale`` at
+    weighted by ``people.scale`` and multiplied by ``sim.pop_scale`` at
     finalize so the emitted arrays are in real-population units.  Reads live
     agents on the standard code path: on the grow multiscale engine, extra
     cancers are real fine agents (``scale=1/ratio``) in ``sim.people``, so
@@ -569,7 +571,7 @@ class dalys(ss.Analyzer):
     def finalize(self):
         super().finalize()
         # * pop_scale so absolute DALYs match sim.results.* magnitudes.
-        pop_scale = self.sim.pars.pop_scale
+        pop_scale = self.sim.pop_scale
         self.yll *= pop_scale
         self.yld *= pop_scale
         self.dalys = self.yll + self.yld

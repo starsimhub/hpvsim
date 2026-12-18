@@ -54,7 +54,7 @@ if str(_ROOT) not in sys.path:
 import stisim as sti  # noqa: E402
 import hpvsim as hpv  # noqa: E402
 from hpvsim.hpv import HPV  # noqa: E402
-from hpvsim.hiv import HIV, HIV_incidence  # noqa: E402
+from hpvsim.hiv import HIV_incidence  # noqa: E402
 from hpvsim.parameters import get_genotype_pars  # noqa: E402
 from hpvsim.cross_genotype import CrossImmunity  # noqa: E402
 from hpvsim.calibration import compute_gof  # noqa: E402
@@ -87,7 +87,7 @@ def _genotype_pars(cin_k_scale, tp_scale, tp_rel, rb_mult):
         d = {'beta': {'sexualnetwork': [rc.BASE_BETA * rb * rc._TRANSF2M,
                                         rc.BASE_BETA * rb * rc._TRANSM2F]}}
         mean, std = rc._DUR_CIN[key]
-        d['dur_cin'] = ss.lognorm_ex(mean=ss.years(mean * DUR_CIN_FIXED),
+        d['dur_cin'] = ss.lognormal(mean=ss.years(mean * DUR_CIN_FIXED),
                                      std=ss.years(std * DUR_CIN_FIXED))
         base_k = rc._RWANDA_CIN_K.get(key, float(gp.cin_fn['k']))
         k = base_k * cin_k_scale
@@ -109,9 +109,11 @@ def build_sim(seed, n_agents, start, stop, p):
         p['cin_k_scale'], p['tp_scale'],
         {'hpv18': p['tp_rel_18'], 'hi5': p['tp_rel_hi5'], 'ohr': p['tp_rel_ohr']},
         {'hpv18': p['rb_18'], 'hi5': p['rb_hi5'], 'ohr': p['rb_ohr']})
-    connectors = [CrossImmunity(rel_sev_loc=rc.REL_SEV_LOC)]
-    hiv = HIV_incidence(incidence=rc.RWANDA_HIV_DATA['incidence'], init_prev_data=0.0,
-                        pars=rc.effects_to_hiv_pars(effects))
+    connectors = [
+        CrossImmunity(rel_sev=ss.normal(mean=rc.REL_SEV_LOC, std=0.2)), # Folded normal, as the default (std 0.2)
+        hpv.HIVEffects(**rc.effects_to_hiv_pars(effects)),
+    ]
+    hiv = HIV_incidence(incidence=rc.RWANDA_HIV_DATA['incidence'], init_prev_data=0.0)
     interventions = [sti.ART(coverage=hpv.data.reshape_art_coverage(rc.RWANDA_HIV_DATA['art_coverage']))]
     return hpv.Sim(location='rwanda', rand_seed=seed, n_agents=n_agents,
                    start=start, stop=stop, dt=_DT, genotypes=rc.GENOTYPES,
@@ -123,7 +125,7 @@ def build_sim(seed, n_agents, start, stop, p):
 class _Probe(ss.Analyzer):
     def init_pre(self, sim):
         self.hpv = {d.name: d for d in sim.diseases.values() if isinstance(d, HPV)}
-        self.hiv = next(d for d in sim.diseases.values() if isinstance(d, HIV))
+        self.hiv = sim.diseases.hiv
         super().init_pre(sim)
         n = len(sim.t.timevec); nb = len(_AGE_LABELS)
         self.yr = np.floor(np.asarray(sim.t.timevec, float)).astype(int)[:n]

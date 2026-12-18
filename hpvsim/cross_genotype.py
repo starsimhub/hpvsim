@@ -92,7 +92,7 @@ class CrossImmunity(ss.Connector):
         )
         self.define_pars(
             # Folded normal: ensure_rel_sev takes abs(), so a lower loc is safe.
-            rel_sev=ss.normal(loc=1.0, scale=0.2),
+            rel_sev=ss.normal(mean=1.0, std=0.2),
             # Scalars make_cross_immunity() uses when no explicit matrix is passed.
             cross_imm_sus_med=0.3,
             cross_imm_sus_high=0.5,
@@ -212,10 +212,10 @@ class HPVTotal(ss.Analyzer):
       - **People-level union** for per-agent state counts listed in
         ``_UNION_STATES``: boolean OR across each module's BoolState array,
         then counted (an agent infected with any genotype counts once).
-      - **Custom derivation** for results that need it: ``n_susceptible``
-        (= n_alive - n_infected), ``prevalence`` (= n_infected / n_alive),
+      - **Custom derivation** for results that need it: ``susceptible``
+        (= alive - infected), ``prevalence`` (= infected / alive),
         and the extra ``cum_infections_unique`` (people-level cumulative
-        unique-agent count, complementing the sum-of-flows ``cum_infections``).
+        unique-agent count, complementing the sum-of-flows ``infection.cum``).
       - **Element-wise sum** across module result arrays for everything
         else, computed in ``finalize_results``. Cancer flows/cumulatives
         are exact under this (cancer is attributed to one genotype per
@@ -231,12 +231,12 @@ class HPVTotal(ss.Analyzer):
 
     # HPV result key -> BoolState name, aggregated by boolean OR across modules.
     _UNION_STATES = {
-        'n_infected':               'infected',
-        'n_precin':                 'precin',
-        'n_cin':                    'cin',
-        'n_cancerous':              'cancerous',
-        'n_undetected_cancerous':   'undetected_cancerous',
-        'n_latent':                 'latent',
+        'infected':               'infected',
+        'precin':                 'precin',
+        'cin':                    'cin',
+        'cancerous':              'cancerous',
+        'undetected_cancerous':   'undetected_cancerous',
+        'latent':                 'latent',
     }
 
     # WHO 2000 World Standard Population weights per 5-year band (0-4 to 100+).
@@ -279,7 +279,7 @@ class HPVTotal(ss.Analyzer):
         return np.sum(rates * weights) / weights.sum()
 
     # HPV result keys we override with custom derivation, not naive sum/union.
-    _DERIVED = ('n_susceptible', 'prevalence')
+    _DERIVED = ('susceptible', 'prevalence')
 
     # HPV result keys not aggregated (bookkeeping artifacts).
     _SKIP = ('timevec',)
@@ -302,8 +302,8 @@ class HPVTotal(ss.Analyzer):
         per-genotype HPV result definitions (dtype + label) are available
         as a template when this runs.
 
-        The union-based stocks (n_infected, n_precin, n_cin, n_cancerous) are
-        declared as ``dtype=float`` so that ``step()`` can write scale-weighted
+        The union-based stocks (infected, precin, cin, cancerous) are
+        declared as ``dtype=float`` so that ``record_states()`` can write scale-weighted
         values (fine agents carry ``scale=1/ratio`` and must count as 1/ratio).
         """
         super().init_results()
@@ -317,10 +317,11 @@ class HPVTotal(ss.Analyzer):
                 continue
             # Union stocks are scale-weighted floats; the rest mirror per-genotype.
             result_dtype = float if key in self._UNION_STATES else src.dtype
-            defs.append(ss.Result(key, dtype=result_dtype,
+            # kind=src.kind: a float result is otherwise guessed to be a ratio, and left unscaled.
+            defs.append(ss.Result(key, dtype=result_dtype, kind=src.kind,
                                   label=f'{src.label} (any genotype)'))
-        # Derived results (computed in step()).
-        defs.append(ss.Result('n_susceptible', dtype=float,
+        # Derived results (computed in record_states()).
+        defs.append(ss.Result('susceptible', dtype=float, kind='stock',
                               label='Currently uninfected with any genotype'))
         # scale=False: prevalence is a ratio, not a count.
         defs.append(ss.Result('prevalence', dtype=float, scale=False,
@@ -329,41 +330,41 @@ class HPVTotal(ss.Analyzer):
         defs.append(ss.Result('cum_infections_unique', dtype=int,
                               label='Cumulative agents ever infected with any genotype'))
         # Rates: stored per-ti already annualized (event/dt/headcount * 1e5);
-        # summarize_by='mean' collapses sub-annual quarters to the annual rate.
-        defs.append(ss.Result('asr_cancer_incidence', dtype=float, scale=False, summarize_by='mean',
+        # as ratios (summarized by mean), sub-annual quarters collapse to the annual rate.
+        defs.append(ss.Result('asr_cancer_incidence', dtype=float, scale=False, kind='ratio',
                               label='Age-standardized cervical cancer incidence '
                                     '(WHO 2000, per 100,000 person-years)'))
-        defs.append(ss.Result('asr_cancer_mortality', dtype=float, scale=False, summarize_by='mean',
+        defs.append(ss.Result('asr_cancer_mortality', dtype=float, scale=False, kind='ratio',
                               label='Age-standardized cervical cancer mortality '
                                     '(WHO 2000, per 100,000 person-years)'))
-        defs.append(ss.Result('cancer_incidence', dtype=float, scale=False, summarize_by='mean',
+        defs.append(ss.Result('cancer_incidence', dtype=float, scale=False, kind='ratio',
                               label='Crude cervical cancer incidence '
                                     '(per 100,000 women per year)'))
         if self.hiv_module is not None:
-            # Per-ti flow counts; the ``new_`` prefix triggers the sum-based
-            # annualize heuristic (matches ``new_cancers``).
+            # Per-ti flow counts; the ``new_`` prefix makes them flows, summed
+            # when resampled (as ``new_cancers``).
             defs.append(ss.Result('new_cancers_with_hiv', dtype=float, label='New cancers (HIV+)'))
             defs.append(ss.Result('new_cancers_no_hiv', dtype=float, label='New cancers (HIV-)'))
-            defs.append(ss.Result('cancer_incidence_with_hiv', dtype=float, scale=False, summarize_by='mean',
+            defs.append(ss.Result('cancer_incidence_with_hiv', dtype=float, scale=False, kind='ratio',
                                   label='Cervical cancer incidence '
                                         '(per 100,000 women with HIV per year)'))
-            defs.append(ss.Result('cancer_incidence_no_hiv', dtype=float, scale=False, summarize_by='mean',
+            defs.append(ss.Result('cancer_incidence_no_hiv', dtype=float, scale=False, kind='ratio',
                                   label='Cervical cancer incidence '
                                         '(per 100,000 women without HIV per year)'))
-            defs.append(ss.Result('cancer_rate_ratio', dtype=float, scale=False, summarize_by='mean',
+            defs.append(ss.Result('cancer_rate_ratio', dtype=float, scale=False, kind='ratio',
                                   label='Cancer incidence rate ratio (HIV+/HIV-)'))
         self.define_results(*defs)
 
-    def step(self):
-        """Capture per-step union-based state counts and derived results.
+    def record_states(self):
+        """Capture union-based state counts and derived results at the start of the step.
 
         Element-wise sums for the remaining results are computed in
         ``finalize_results`` once each module's full per-step array exists.
 
-        Union stocks (n_infected, n_precin, n_cin, n_cancerous) are written as
+        Union stocks (infected, precin, cin, cancerous) are written as
         scale-weighted floats: ``people.scale_flows(uids_in_state)`` so that
         fine agents (scale=1/ratio) count as 1/ratio, not 1. Derived results
-        (n_susceptible, prevalence) are computed from scale-weighted totals.
+        (susceptible, prevalence) are computed from scale-weighted totals.
         """
         ti = self.ti
         hpvs = self.hpv_modules
@@ -391,9 +392,9 @@ class HPVTotal(ss.Analyzer):
             self.results[key][ti] = (
                 people.scale_flows(uids_in) if len(uids_in) > 0 else 0.0
             )
-        # Derived from scale-weighted n_infected.
-        sw_inf = float(self.results['n_infected'][ti])
-        self.results['n_susceptible'][ti] = n_alive_sw - sw_inf
+        # Derived from scale-weighted infected.
+        sw_inf = float(self.results['infected'][ti])
+        self.results['susceptible'][ti] = n_alive_sw - sw_inf
         self.results['prevalence'][ti] = sw_inf / n_alive_sw
         # Cumulative unique: agents ever infected with any genotype, still alive.
         ever_infected = np.zeros_like(people.alive.values)
@@ -402,14 +403,17 @@ class HPVTotal(ss.Analyzer):
         ever_infected &= people.alive.values
         self.results['cum_infections_unique'][ti] = ever_infected.sum()
 
-        self.accumulate_asr_histograms(ti, people, hpvs)
+    def step(self):
+        """Capture the cancer rates over the step just taken"""
+        if self.hpv_modules and self.sim.people.scale_flows(self.sim.people.alive.uids) > 0:
+            self.accumulate_asr_histograms(self.ti, self.sim.people, self.hpv_modules)
 
     def accumulate_asr_histograms(self, ti, people, hpvs):
         """Compute per-ti annualized cancer rates (crude, ASR, HIV-strat).
 
         Each rate is stored as ``events_this_ti / dt / headcount * 1e5`` --
         i.e. the annualized rate at this instant. The Results carry
-        ``summarize_by='mean'``, so a downstream ``annualize()`` averages
+        ``kind='ratio'`` (summarized by mean), so resampling to years averages
         the sub-annual quarters back to the annual rate (exact at constant
         population, ~0.03% error at realistic Rwanda-scale growth).
         """
@@ -419,10 +423,6 @@ class HPVTotal(ss.Analyzer):
         w = getattr(people, 'scale', None)
         dt = self.t.dt_year
 
-        # Denominator: per-bin alive-female headcount.
-        wts_af = w[female] if w is not None else None
-        females_by_bin = np.histogram(ages[female], bins=edges, weights=wts_af)[0]
-
         # Numerator: cancers DETECTED this step, across genotypes. Matches
         # HPV.results.new_cancers and real-world diagnosed counts; onset is
         # available via ti_cancerous / new_undetected_cancers.
@@ -430,8 +430,6 @@ class HPVTotal(ss.Analyzer):
         for m in hpvs:
             new_cancer |= ((m.ti_cancer_detection == ti) & m.cancerous)
         new_cancer &= people.alive
-        wts_nc = w[new_cancer] if w is not None else None
-        cancers_by_bin = np.histogram(ages[new_cancer], bins=edges, weights=wts_nc)[0]
 
         # Numerator: cancer deaths this step. Agents are still marked alive at
         # ti, since remove_dead runs after analyzers.
@@ -439,20 +437,23 @@ class HPVTotal(ss.Analyzer):
         for m in hpvs:
             new_cd |= (m.ti_dead_cancer == ti)
         new_cd &= people.alive
-        wts_cd = w[new_cd] if w is not None else None
-        cd_by_bin = np.histogram(ages[new_cd], bins=edges, weights=wts_cd)[0]
 
-        # ASR = weighted sum of per-bin rates; the 1/dt factor annualizes the
-        # per-quarter event count so mean-over-year recovers the annual rate.
-        self.results['asr_cancer_incidence'][ti] = self.compute_asr(
-            cancers_by_bin / dt, females_by_bin, edges)
-        self.results['asr_cancer_mortality'][ti] = self.compute_asr(
-            cd_by_bin / dt, females_by_bin, edges)
+        if new_cancer.any() or new_cd.any(): # Most steps of a run have neither, so all of these are 0
+            hist = lambda mask: np.histogram(ages[mask], bins=edges, weights=w[mask] if w is not None else None)[0]
+            females_by_bin = hist(female) # Denominator: per-bin alive-female headcount.
+            cancers_by_bin = hist(new_cancer)
 
-        # Crude annualized incidence.
-        n_f = females_by_bin.sum()
-        self.results['cancer_incidence'][ti] = (
-            cancers_by_bin.sum() / dt / n_f * 1e5 if n_f else 0.0)
+            # ASR = weighted sum of per-bin rates; the 1/dt factor annualizes the
+            # per-quarter event count so mean-over-year recovers the annual rate.
+            self.results['asr_cancer_incidence'][ti] = self.compute_asr(
+                cancers_by_bin / dt, females_by_bin, edges)
+            self.results['asr_cancer_mortality'][ti] = self.compute_asr(
+                hist(new_cd) / dt, females_by_bin, edges)
+
+            # Crude annualized incidence.
+            n_f = females_by_bin.sum()
+            self.results['cancer_incidence'][ti] = (
+                cancers_by_bin.sum() / dt / n_f * 1e5 if n_f else 0.0)
 
         if self.hiv_module is not None:
             self.update_hiv_cancer_results(ti, people, new_cancer, dt)

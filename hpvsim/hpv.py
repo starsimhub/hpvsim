@@ -28,6 +28,7 @@ import sciris as sc
 import starsim as ss
 
 from . import misc
+from .network import SexualNetwork, init_network_states, is_mf_network
 from .parameters import genotype_aliases, get_genotype_pars
 from .seeding import _make_init_prev_fn
 from .utils import compute_severity
@@ -74,6 +75,22 @@ def _clone_agents(sim, src_uids, new_uids):
     for name, val in _RESET_ON_CLONE.items():
         if name in ppl.states:
             ppl.states[name][new_uids] = val
+    return
+
+
+def _exclude_from_networks(sim, uids):
+    """Keep agents (multiscale fine agents) out of every network's partnerships, whatever the network.
+
+    ``hpv.SexualNetwork`` excludes them itself (see ``SexualNetwork.active()``). Other networks with a ``debut``
+    state (``ss.SexualNet``, STIsim's networks) only partner agents past it, so a debut that is never reached
+    excludes them; their states are drawn first if needed, so drawing them later does not overwrite it. A
+    network without a ``debut`` state is not affected.
+    """
+    for net in sim.networks.values():
+        if isinstance(net, SexualNetwork) or not isinstance(getattr(net, 'debut', None), ss.Arr):
+            continue
+        init_network_states(net)
+        net.debut[uids] = np.inf
     return
 
 
@@ -129,7 +146,7 @@ def _normalize_genotype(key):
     )
 
 
-class HPV(ss.Infection):
+class HPV(ss.AgentDisease):
     """Per-genotype HPV disease module.
 
     The ``genotype`` attribute identifies which strain this instance models.
@@ -153,7 +170,7 @@ class HPV(ss.Infection):
         gpars = get_genotype_pars(genotype)
         self.define_pars(
             init_prev=ss.bernoulli(p=_make_init_prev_fn(genotype)),
-            # Scalar beta; validate_beta() expands it. A dict bypasses expansion.
+            # Scalar beta; route_betas() expands it. A dict bypasses expansion.
             beta=gpars.beta,
             dur_precin=gpars.dur_precin,
             dur_cin=gpars.dur_cin,
@@ -176,14 +193,14 @@ class HPV(ss.Infection):
             hpv_control_prob=0.0,
             # Reactivation hazard for latents; only active when hpv_control_prob>0.
             hpv_reactivation=ss.probperyear(0.025),
-            dur_undetected=ss.lognorm_ex(mean=ss.years(1), std=ss.years(1)),
+            dur_undetected=ss.lognormal(mean=ss.years(1), std=ss.years(1)),
         )
         self.update_pars(pars=pars, **kwargs)
         self.pars.ms_agent_ratio = int(self.pars.ms_agent_ratio)
 
         # A duration without ss.years() is read in timesteps, not years.
         self._validate_duration_units()
-        # ss.Infection already provides susceptible/infected/rel_sus/rel_trans/ti_infected.
+        # ss.AgentDisease already provides susceptible/infected/rel_sus/rel_trans/ti_infected.
         self.define_states(
             ss.FloatArr('ti_clearance', label='Time of natural clearance'),
             # Set on first infection only; ti_infected is overwritten on reinfection.
@@ -232,41 +249,54 @@ class HPV(ss.Infection):
         self._latent_bern = ss.bernoulli(p=0.5)
         self._reactivation_bern = ss.bernoulli(p=0.5)
         # Separate RNG streams so growing fine agents doesn't perturb real agents' draws.
-        # .years keeps these unitless: .rvs() returns years, not timesteps.
-        def _yr(v):
-            return v.years if hasattr(v, 'years') else v
-        pc = self.pars.dur_precin.pars
-        cn = self.pars.dur_cin.pars
-        self._extra_dur_precin = ss.lognorm_ex(mean=_yr(pc['mean']), std=_yr(pc['std']))
-        self._extra_dur_cin = ss.lognorm_ex(mean=_yr(cn['mean']), std=_yr(cn['std']))
+        # Copies of the live dur_precin/dur_cin, made in init_pre() and kept in
+        # sync at each use, see _sync_extra_durs().
+        self._extra_dur_precin = None
+        self._extra_dur_cin = None
         self._extra_cin_unif = ss.random()
         self._extra_cancer_unif = ss.random()
+        return
+
+    def init_pre(self, sim):
+        # Same type and pars as the live dists (whatever they are by now), own RNG streams
+        self._extra_dur_precin = sc.dcp(self.pars.dur_precin)
+        self._extra_dur_cin = sc.dcp(self.pars.dur_cin)
+        super().init_pre(sim)
+        return
+
+    def _sync_extra_durs(self):
+        """Copy the live dur_precin/dur_cin pars onto the extra-trajectory dists."""
+        for extra, live in ((self._extra_dur_precin, self.pars.dur_precin),
+                            (self._extra_dur_cin, self.pars.dur_cin)):
+            if type(extra) is not type(live):
+                errormsg = f'{self.name}: the type of dur_precin/dur_cin cannot change after initialization ({type(extra).__name__} to {type(live).__name__}); use .set() to change its parameters'
+                raise TypeError(errormsg)
+            extra.set(**live.pars)
         return
 
     def _validate_duration_units(self):
         """Raise if a duration par lost its time units.
 
-        Duration distributions must carry ``ss.years`` (an ``ss.dur``): starsim
+        Duration distributions must carry ``ss.years`` (an ``ss.Duration``): starsim
         converts duration TimePars to timesteps by dividing by ``dt``, so a
-        unit-less value (e.g. ``ss.lognorm_ex(mean=3, std=9)``) is treated as
+        unit-less value (e.g. ``ss.lognormal(mean=3, std=9)``) is treated as
         timesteps and, at ``dt<1``, makes the infectious period ~``1/dt`` too
         short — the epidemic silently collapses. Only the public module duration
-        pars are checked (the private ``_extra_dur_*`` dists are intentionally
-        unit-less for the grow multiscale path).
+        pars are checked (the private ``_extra_dur_*`` dists are copies of them).
         """
         for key in ('dur_precin', 'dur_cin', 'dur_cancer', 'dur_undetected',
                     'dur_inf_male'):
             dist = self.pars.get(key, None)
-            if dist is None or isinstance(dist, ss.dur):
-                continue  # a bare ss.dur constant is fine
+            if dist is None or isinstance(dist, ss.Duration):
+                continue  # a bare ss.Duration constant is fine
             if isinstance(dist, ss.Dist):
                 vals = list(getattr(dist, 'pars', {}).values())
-                has_dur = any(isinstance(v, ss.dur) for v in vals)
+                has_dur = any(isinstance(v, ss.Duration) for v in vals)
                 has_plain = any(isinstance(v, (int, float)) and not isinstance(v, bool)
                                 for v in vals)
                 bad = has_plain and not has_dur
             else:
-                # A plain scalar (not a Dist, not an ss.dur) is unit-less too.
+                # A plain scalar (not a Dist, not an ss.Duration) is unit-less too.
                 bad = isinstance(dist, (int, float)) and not isinstance(dist, bool)
             if bad:
                 raise ValueError(
@@ -275,7 +305,7 @@ class HPV(ss.Infection):
                     f"in timesteps, not years, so at dt<1 the infectious period is "
                     f"~1/dt too short and the epidemic silently collapses. Wrap the "
                     f"magnitude in ss.years(...), e.g. "
-                    f"ss.lognorm_ex(mean=ss.years(3), std=ss.years(9))."
+                    f"ss.lognormal(mean=ss.years(3), std=ss.years(9))."
                 )
         return
 
@@ -302,16 +332,16 @@ class HPV(ss.Infection):
                 return c
         return None
 
-    # Stocks whose auto n_* results are promoted to float and scale-weighted.
-    _STOCK_STATES = ('susceptible', 'infected', 'precin', 'cin',
-                     'cancerous', 'undetected_cancerous', 'latent')
+    def route_betas(self):
+        """Expand a scalar pars.beta via rel_beta/transf2m/transm2f. An explicit dict pars.beta is passed
+        through unchanged.
 
-    def validate_beta(self):
-        """Expand a scalar pars.beta via rel_beta/transf2m/transm2f (mirrors
-        stisim's BaseSTI.validate_beta). An explicit dict pars.beta is passed
-        through unchanged. A bare (unattached) module has no self.sim to
-        validate networks against, so skip super() and expand/pass-through
-        directly."""
+        The scalar is routed to every network between men and women (see ``is_mf_network``) by the sex of
+        each partner, so it does not matter which partner is ``p1``. Mother-to-child networks get 0. Any other
+        network (e.g. ``ss.RandomNet``, or one between men) raises: give beta as a dict by network instead.
+
+        A bare (unattached) module has no self.sim to validate networks against, so skip super() and
+        expand/pass-through directly."""
         beta = self.pars.beta
         if self.sim is None:
             if sc.isnumber(beta):
@@ -320,46 +350,40 @@ class HPV(ss.Infection):
                     base * self.pars.transf2m, base * self.pars.transm2f, self.genotype,
                 )}
             return dict(beta)
-        betamap = super().validate_beta()
-        if sc.isnumber(beta):
-            base = beta * self.pars.rel_beta
-            for net in betamap:
-                if net == 'sexualnetwork':
-                    betamap[net] = _clip_beta(
-                        base * self.pars.transf2m, base * self.pars.transm2f, self.genotype,
-                    )
-                else:
-                    betamap[net] = [0.0, 0.0]
-        return betamap
+        if not sc.isnumber(beta):
+            return super().route_betas()
+        base = beta * self.pars.rel_beta
+        f2m, m2f = _clip_beta(base * self.pars.transf2m, base * self.pars.transm2f, self.genotype)
+        betas = {}
+        for name, net in self.sim.networks.items():
+            if isinstance(net, SexualNetwork):
+                betas[name] = [f2m, m2f] # Women are p1
+            elif is_mf_network(net):
+                betas[name] = ss.peract(m2f=m2f, f2m=f2m) # Resolved by the sex of each partner
+            elif getattr(net, 'one_way', False):
+                betas[name] = 0.0
+            else:
+                errormsg = (f'HPV[{self.genotype}] has a scalar beta, which is routed only to networks between men and women, '
+                            f'but network "{name}" ({type(net).__name__}) is not one; give beta as a dict by network, '
+                            f'e.g. beta={{"{name}": 0.0, ...}}')
+                raise ValueError(errormsg)
+        return self.engine.code_betas(betas)
 
-    def _hiv_module(self):
-        """Locate the hpv.HIV disease on the sim, if any (None when no HIV)."""
-        return misc.hiv_module(self.sim)
+    def _hiv_effects(self):
+        """HIV's effects on HPV (``hpv.HIVEffects``) in the sim, if any (None when no HIV)."""
+        return misc.hiv_effects(self.sim)
 
     def init_results(self):
         """Per-step Results emitted from ``step_state``.
 
         ``new_cancers`` / ``new_undetected_cancers`` / ``new_cancer_deaths``
         are realized-event counters (undetected -> detected, cin -> cancerous,
-        and cancerous -> dead respectively); at the default zero-duration
-        ``dur_undetected``, the two cancer counters match per ti.
-        ``cum_*`` are populated as cumulative sums in ``finalize_results``.
-        ``sum_age_at_*`` are per-step accumulators; mean age = ``sum / count``.
-
-        Starsim auto-generates ``n_<state>`` results as ``dtype=int`` for every
-        ``BoolState``. We promote each stock result to ``dtype=float`` here so
-        that ``update_results`` can write scale-weighted values (fine agents
-        carry ``scale=1/ratio`` and must count as 1/ratio, not 1).
+        and cancerous -> dead respectively). ``cum_*`` are populated as
+        cumulative sums in ``finalize_results``. ``sum_age_at_*`` are per-step
+        accumulators; mean age = ``sum / count``. Starsim counts each state
+        (e.g. ``cin``), weighted by each agent's ``scale`` (multiscale agents).
         """
         super().init_results()
-        # Must run after super() creates them.
-        for state_name in self._STOCK_STATES:
-            key = f'n_{state_name}'
-            if key in self.results:
-                res = self.results[key]
-                res.dtype = float
-                if res.values is not None:
-                    res.values = res.values.astype(np.float64)
         self.define_results(
             ss.Result('new_cancers', dtype=float, scale=True,
                       label='New detected cancers'),
@@ -371,57 +395,14 @@ class HPV(ss.Infection):
                       label='Cumulative cancers'),
             ss.Result('cum_cancer_deaths', dtype=float, scale=True,
                       label='Cumulative cancer deaths'),
-            ss.Result('sum_age_at_cancer', dtype=float, scale=True,
+            ss.Result('sum_age_at_cancer', dtype=float, scale=True, kind='flow',
                       label='Sum of ages at cancer onset'),
-            ss.Result('sum_age_at_cancer_death', dtype=float, scale=True,
+            ss.Result('sum_age_at_cancer_death', dtype=float, scale=True, kind='flow',
                       label='Sum of ages at cancer death'),
             ss.Result('new_reactivations', dtype=float, scale=True,
                       label='New reactivations from latency'),
         )
         return
-
-    def update_results(self):
-        """Recompute per-step stock counts as scale-weighted floats.
-
-        Starsim's ``Module.update_results`` writes ``n_<state>[ti] =
-        state.sum()`` — a plain boolean count that treats every agent as one
-        body regardless of its ``scale``. Fine agents carry ``scale =
-        1/ms_agent_ratio``, so they must count as ``1/ratio``, not 1.
-
-        We call ``super().update_results()`` first so the starsim pipeline
-        runs normally (prevalence, new_infections, etc.), then overwrite
-        each stock slot with ``people.scale_flows(uids_in_state)``.
-
-        After the stock overwrite, ``prevalence`` is re-derived from the
-        corrected scale-weighted ``n_infected`` divided by the
-        scale-weighted alive-agent total. ``Infection.update_results``
-        (called via super) computed ``prevalence`` from the stale plain-count
-        ``n_infected``, so at ``ms_agent_ratio>1`` it would be inflated by
-        roughly the ratio. Re-deriving here is a no-op at ratio==1 (where
-        ``scale_flows == len``).
-        """
-        super().update_results()
-        ti = self.ti
-        ppl = self.sim.people
-        auids = ppl.auids
-        for state_name in self._STOCK_STATES:
-            key = f'n_{state_name}'
-            if key not in self.results:
-                continue
-            state_arr = getattr(self, state_name)
-            uids_in = auids[state_arr.values]
-            self.results[key][ti] = (
-                ppl.scale_flows(uids_in) if len(uids_in) > 0 else 0.0
-            )
-
-        # Denominator must be alive-masked: auids still includes agents who died
-        # this step, since remove_dead runs after update_results.
-        if 'prevalence' in self.results and 'n_infected' in self.results:
-            n_alive_sw = ppl.scale_flows(ppl.alive.uids)
-            self.results['prevalence'][ti] = (
-                self.results['n_infected'][ti] / n_alive_sw
-                if n_alive_sw > 0 else 0.0
-            )
 
     def finalize_results(self):
         super().finalize_results()
@@ -483,18 +464,13 @@ class HPV(ss.Infection):
           - Cancer agents get ti_cancerous and ti_dead_cancer scheduled; the
             CIN -> cancerous transition and request_death fire from step_state.
 
-        Initial seeding via ``init_post -> set_prognoses`` flows through here
-        so init_prev-seeded agents get ti_first_infection set at ti=0.
+        Initial seeding (``init_post -> infect``) flows through here too, so
+        init_prev-seeded agents get ti_first_infection set (at ti=-1, the step before the first).
         """
-        super().set_prognoses(uids, sources)
-        ti = self.ti
+        super().set_prognoses(uids, sources) # Infected, no longer susceptible, and ti_infected
 
         first_uids = uids[self.ti_first_infection.isnan[uids]]
-        self.ti_first_infection[first_uids] = ti
-
-        self.susceptible[uids] = False
-        self.infected[uids] = True
-        self.ti_infected[uids] = ti
+        self.ti_first_infection[first_uids] = self.ti
         self.precin[uids] = True
 
         # Clear stale schedules from a prior infection. ti_reactivation is a
@@ -513,7 +489,7 @@ class HPV(ss.Infection):
 
         rel_sev_uids = self._current_rel_sev(uids, ensure_cross=True)
         sev_imm_uids = self.sev_imm[uids]
-        self._draw_full_trajectory(uids, rel_sev_uids, sev_imm_uids, grow_fine=True)
+        self._draw_full_trajectory(uids, rel_sev_uids, sev_imm_uids, ti=self.ti+1, grow_fine=True) # Infected at the end of this step, so the course starts at the next (as ss.AgentDisease schedules)
 
     def _current_rel_sev(self, uids, *, ensure_cross):
         """Combined severity multiplier (cross-genotype * HIV) for uids at the
@@ -527,12 +503,13 @@ class HPV(ss.Infection):
             rel_sev_uids = cross.rel_sev[uids]
         else:
             rel_sev_uids = np.ones(len(uids), dtype=float)
-        hivc = self._hiv_module()
+        # HIV co-infection scales progression severity (gated no-op when no HIV).
+        hivc = self._hiv_effects()
         if hivc is not None:
             rel_sev_uids = rel_sev_uids * hivc.hiv_rel_sev[uids]
         return rel_sev_uids
 
-    def _draw_full_trajectory(self, uids, rel_sev_uids, sev_imm_uids, *, grow_fine):
+    def _draw_full_trajectory(self, uids, rel_sev_uids, sev_imm_uids, *, ti, grow_fine):
         """Draw dur_precin, p(CIN), dur_cin, p(cancer) and stamp the ti_*
         timestamps for ``uids``. Precondition: callers have cleared
         ti_clearance/ti_cin/ti_cancerous/ti_cancer_detection/ti_dead_cancer
@@ -541,9 +518,9 @@ class HPV(ss.Infection):
         ``grow_fine`` toggles multiscale fine-agent amplification at CIN
         onset. ``refresh_prognoses`` passes False: the base agent already
         exists in the population, and growing new fine clones on every
-        refresh would double-count the trajectory under multiscale.
+        refresh would double-count the trajectory under multiscale. ``ti`` is
+        the step the course starts from.
         """
-        ti = self.ti
         p = self.pars
         female_all = self.sim.people.female[uids]
 
@@ -732,7 +709,7 @@ class HPV(ss.Infection):
 
         rel_sev_uids = self._current_rel_sev(uids, ensure_cross=False)
         sev_imm_uids = self.sev_imm[uids]
-        ti = self.ti
+        ti = self.ti + 1 # The rest of the course starts at the next step, as a new infection's does (see set_prognoses())
 
         in_cin = self.cin[uids]
         cin_scheduled = (~self.ti_cin.isnan[uids]) & (~in_cin)
@@ -749,7 +726,7 @@ class HPV(ss.Infection):
             self.to_latent[a] = False
             self._draw_full_trajectory(
                 a, rel_sev_uids[precin_fresh], sev_imm_uids[precin_fresh],
-                grow_fine=False,
+                ti=ti, grow_fine=False,
             )
 
         if cin_scheduled.any():
@@ -774,13 +751,13 @@ class HPV(ss.Infection):
         cancer-bound trajectory written). No-op at ms_agent_ratio<=1.
 
         Units: the extra-trajectory dists (``_extra_dur_precin``/``_extra_dur_cin``)
-        are built unitless from the live dists' year-parameterized mean/std, so
-        ``.rvs`` returns YEARS and ``compute_severity`` receives YEARS directly.
+        are copies of the live dists, so like them ``.rvs`` returns STEPS; they
+        are multiplied by ``dt_yr`` to give YEARS for ``compute_severity``.
         Scheduling via ``_randround`` needs STEPS, so durations are divided by
-        ``dt_yr`` first. ``p.dur_cancer.rvs`` returns STEPS already, so it is
+        ``dt_yr`` again. ``p.dur_cancer.rvs`` returns STEPS already, so it is
         passed to ``_randround`` unscaled (matches the base path in set_prognoses).
 
-        RNG: the extra draws come from dedicated dists registered in __init__ —
+        RNG: the extra draws come from dedicated dists made in init_pre() —
         SEPARATE streams from the live natural-history dists, so growing fine
         agents never perturbs the real agents' draws (keeps ratio==1 bit-identical
         and incidence flat across ratios). Drawn by size (non-CRN).
@@ -789,9 +766,10 @@ class HPV(ss.Infection):
         n = len(cin_uids)
         if ratio <= 1 or n == 0:
             return
+        self._sync_extra_durs() # Pars may have changed since the last call
         p = self.pars
         ppl = self.sim.people
-        ti = self.ti
+        ti = self.ti + 1 # The course starts at the next step, as in set_prognoses()
         cancer_scale = 1.0 / ratio
 
         # Shrink base agents that drew their own cancer.
@@ -805,9 +783,9 @@ class HPV(ss.Infection):
         sevimm = sev_imm_cin[:, None] * np.ones(size)
 
         # age_risk-modified extra dur_cin (years).
-        extra_dur_cin = self._extra_dur_cin.rvs(size) * amod
-        # CIN-conditional (length-biased) extra dur_precin: rejection-sample.
-        extra_dur_precin = self._extra_dur_precin.rvs(size) * (1.0 - sevimm)
+        extra_dur_cin = self._extra_dur_cin.rvs(size) * dt_yr * amod
+        # CIN-conditional (length-biased) extra dur_precin (years): rejection-sample.
+        extra_dur_precin = self._extra_dur_precin.rvs(size) * dt_yr * (1.0 - sevimm)
         pending = np.ones(size, dtype=bool)
         for _ in range(64):
             if not pending.any():
@@ -817,7 +795,7 @@ class HPV(ss.Infection):
             pending &= ~passed
             if pending.any():
                 redraw = self._extra_dur_precin.rvs(int(pending.sum())) \
-                    * (1.0 - sevimm[pending])
+                    * dt_yr * (1.0 - sevimm[pending])
                 extra_dur_precin[pending] = redraw
 
         # CIN -> cancer for every extra (all are CIN now).
@@ -843,6 +821,7 @@ class HPV(ss.Infection):
         # Fine-agent identity.
         ppl.fine[new_uids] = True
         ppl.scale[new_uids] = cancer_scale
+        _exclude_from_networks(self.sim, new_uids)
 
         # This genotype's fresh cancer-bound trajectory (overwrites cloned).
         self.susceptible[new_uids] = False
@@ -851,8 +830,8 @@ class HPV(ss.Infection):
         self.cin[new_uids] = False
         self.cancerous[new_uids] = False
         self.undetected_cancerous[new_uids] = False
-        self.ti_infected[new_uids] = ti
-        self.ti_first_infection[new_uids] = ti
+        self.ti_infected[new_uids] = self.ti
+        self.ti_first_infection[new_uids] = self.ti
         self.ti_clearance[new_uids] = np.nan
         # Durations are in years; convert to steps via /dt_yr before rounding.
         ti_cin = ti + self._randround(new_dur_precin / dt_yr, new_uids,
@@ -954,7 +933,7 @@ class HPV(ss.Infection):
 
                 # HIV co-infection reduces conferred immunity (gated no-op).
                 # hiv_rel_imm is one dt stale: step_state runs before the connector.
-                hivc = self._hiv_module()
+                hivc = self._hiv_effects()
                 if hivc is not None:
                     imm_factor = hivc.hiv_rel_imm[f_cleared]
                     nab_all = nab_all * imm_factor
@@ -966,7 +945,7 @@ class HPV(ss.Infection):
                     # nab_imm is gated on seroconversion; cell_imm is not, so all
                     # first-clearance females get severity protection.
                     self.nab_imm[first_uids]  = seroconvert * nab_all[first_mask]
-                    self.cell_imm[first_uids] = cell_all[first_mask]
+                    self.cell_imm[first_uids] = np.maximum(self.cell_imm[first_uids], cell_all[first_mask])
 
                 # Running max: an HIV-reduced increment can fail to boost immunity
                 # but never erases what a prior clearance conferred.
@@ -981,7 +960,7 @@ class HPV(ss.Infection):
         latent_uids = (self.latent & (self.ti_latent < ti)).uids
         if len(latent_uids):
             sev_imm_uids = self.sev_imm[latent_uids]
-            hivc = self._hiv_module()
+            hivc = self._hiv_effects()
             if hivc is not None:
                 rel_reactivation_uids = hivc.hiv_rel_reactivation[latent_uids]
             else:
@@ -994,16 +973,11 @@ class HPV(ss.Infection):
             reactivated = self._reactivation_bern.filter(latent_uids)
             if len(reactivated):
                 self.latent[reactivated] = False
-                # Fresh trajectory; immunity carries over. set_prognoses bumps
-                # new_infections unconditionally, so back it out here.
-                ppl = self.sim.people
-                n_react = ppl.scale_flows(reactivated)
+                # Fresh trajectory; immunity carries over. Not a new infection
+                # (latent agents are not susceptible), so not counted in infection.
                 self.set_prognoses(reactivated)
-                # Stamp ti_reactivation AFTER set_prognoses, which clears all
-                # per-cycle event timestamps including ti_reactivation itself.
-                self.ti_reactivation[reactivated] = ti
-                self.results.new_infections[ti] -= n_react
-                self.results.new_reactivations[ti] = n_react
+                self.ti_reactivation[reactivated] = ti # After set_prognoses(), which clears it
+                self.results.new_reactivations[ti] = self.sim.people.scale_flows(reactivated)
 
         # --- 2. precin -> CIN ---
         to_cin = (self.precin & ~self.cin & (self.ti_cin <= ti)).uids
@@ -1053,11 +1027,11 @@ class HPV(ss.Infection):
             self.results.sum_age_at_cancer_death[ti] = float((ages_at_death * w).sum())
             self.sim.people.request_death(to_dead)
 
-    def step_die(self, uids):
+    def on_death(self, uids):
         """ Set states to False for the newly-dead. 
         IMPORTANT: if you add any new states, remember to add them here!
         """
-        super().step_die(uids)
+        super().on_death(uids)
         self.precin[uids] = False
         self.cin[uids] = False
         self.cancerous[uids] = False
@@ -1066,3 +1040,17 @@ class HPV(ss.Infection):
         self.susceptible[uids] = False
         self.latent[uids] = False
         self.to_latent[uids] = False
+
+    def clear_infection(self, uids):
+        """Clear the precin, CIN, and cancer of this genotype, on treatment (e.g. ``hpv.tx``, or ``ss.Treatment``):
+        the infection clears at the module's next step, to susceptible (not latency)"""
+        self.cin[uids] = False
+        self.precin[uids] = False
+        self.cancerous[uids] = False
+        self.undetected_cancerous[uids] = False
+        self.ti_cin[uids] = np.nan
+        self.ti_cancerous[uids] = np.nan
+        self.ti_cancer_detection[uids] = np.nan
+        self.ti_clearance[uids] = self.ti + 1
+        self.to_latent[uids] = False
+        return
