@@ -578,7 +578,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="cancers-in-your-datas-age-bands">Cancers in your data’s age bands</h2>
 <p>Cancer registries typically report cases by five- or ten-year age bands. <a href="../api/analyzers.html#hpvsim.analyzers.by_age" title="0"><code>hpv.by_age</code></a> records any age-stratified result at whatever bins and years you name.</p>
 <p>Here we match the bands in <code>nigeria_cancer_cases.csv</code>, an age-stratified count of cervical cancer cases in Nigeria in 2020, collapsed to ten-year bands:</p>
-<div id="0c3c442c" class="cell" data-execution_count="1">
+<div id="d69967dd" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> hpvsim <span class="im">as</span> hpv</span>
@@ -608,7 +608,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>The first argument is the list of results you want by age. The choices are counts (<code>infected</code>, <code>cin</code>, <code>cancerous</code>, <code>precin</code>, <a href="../api/hpv.html#hpvsim.hpv" title="0"><code>hpv</code></a>), annual event flows (<code>cancers</code>, <code>cins</code>), and prevalences (<code>hpv_prevalence</code>, <code>cin_prevalence</code>, <code>cancer_prevalence</code>, <code>precin_prevalence</code>).</p>
 <p>Retrieve the analyzer from the finished run — not from the variable you created, which is a template the sim copied — and ask for a table:</p>
-<div id="def39357" class="cell" data-execution_count="2">
+<div id="ffc92dd6" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>by_age <span class="op">=</span> sim.analyzers[<span class="st">'by_age'</span>]</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>by_age.<span class="fu">to_dataframe</span>(<span class="st">'cancers'</span>).<span class="bu">round</span>(<span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="2">
@@ -698,7 +698,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>One row per year, one column per age band. Look at the individual rows: bands jump between zero and several thousand from one year to the next. At 2,000 agents a single calendar year holds only a handful of cancer events, each carrying a large population weight. Averaging over several years gives something you can actually compare against data:</p>
-<div id="9f54940f" class="cell" data-execution_count="3">
+<div id="0a96a363" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>modeled <span class="op">=</span> by_age.<span class="fu">to_dataframe</span>(<span class="st">'cancers'</span>).<span class="fu">mean</span>(<span class="va">axis</span><span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>observed <span class="op">=</span> pd.<span class="fu">read_csv</span>(<span class="st">'nigeria_cancer_cases.csv'</span>)</span>
@@ -767,7 +767,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>Read the <code>ratio</code> column. The uncalibrated defaults overstate cancer counts, and the size of the discrepancy varies across age bands rather than being a constant factor — so this is not something you can fix by scaling the output. Part of the gap is real under-ascertainment in registry data; the rest is that the parameters have never been fitted to Nigeria. Closing it is what <a href="../tutorials/tut_calibration.html">Tutorial 7</a> is about.</p>
 <p>The same analyzer also recorded HPV prevalence by age:</p>
-<div id="1bc332c2" class="cell" data-execution_count="4">
+<div id="952113d9" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>by_age.<span class="fu">to_dataframe</span>(<span class="st">'hpv_prevalence'</span>).<span class="fu">mean</span>(<span class="va">axis</span><span class="op">=</span><span class="dv">0</span>).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="4">
 <pre><code>0-25     0.073
@@ -781,7 +781,7 @@ dtype: float64</code></pre>
 </div>
 <p>Compare which band the peak falls in against prevalence surveys for your own setting. Most surveys put the peak in women in their early twenties. The age at which prevalence peaks is a second calibration target, and an informative one: it constrains the sexual-behavior parameters rather than the natural-history ones.</p>
 <p>Each age band is also available as a timeseries of its own, named after the band:</p>
-<div id="836bec10" class="cell" data-execution_count="5">
+<div id="f50d8718" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> hpv.<span class="fu">plot_by_age</span>(by_age, <span class="st">'cancers'</span>, <span class="va">years</span><span class="op">=</span>[<span class="dv">2018</span>])</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Cancers in women 35-44, last four timesteps:'</span>,</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>      np.<span class="bu">round</span>(sim.results.by_age.cancers_35_45[<span class="op">-</span><span class="dv">4</span>:], <span class="dv">0</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -800,7 +800,7 @@ dtype: float64</code></pre>
 <section id="how-long-does-hpv-take-to-cause-cancer" class="level2">
 <h2 class="anchored" data-anchor-id="how-long-does-hpv-take-to-cause-cancer">How long does HPV take to cause cancer?</h2>
 <p><a href="../api/analyzers.html#hpvsim.analyzers.age_causal_infection" title="0"><code>hpv.age_causal_infection</code></a> traces every cancer back to the infection that caused it, and records how long each stage took:</p>
-<div id="9b95651f" class="cell" data-execution_count="6">
+<div id="1771a5c3" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>history <span class="op">=</span> sim.analyzers[<span class="st">'age_causal_infection'</span>]</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> history.weights</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Mean age at the infection that caused cancer: '</span></span>
@@ -821,7 +821,7 @@ Mean age at cancer:                           44.6
 </div>
 </div>
 <p>The dwell times show where those years go. Most of the time between infection and cancer is spent as a precancerous lesion, and that long lesion stage is why screening works at all — it is the window in which a woman can be found and treated. It is also why a vaccination program takes decades to show up in cancer statistics.</p>
-<div id="615b977c" class="cell" data-execution_count="7">
+<div id="0b5d0df4" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> history.<span class="fu">plot</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
@@ -835,7 +835,7 @@ Mean age at cancer:                           44.6
 <section id="turn-cancers-into-dalys" class="level2">
 <h2 class="anchored" data-anchor-id="turn-cancers-into-dalys">Turn cancers into DALYs</h2>
 <p><a href="../api/analyzers.html#hpvsim.analyzers.dalys" title="0"><code>hpv.dalys</code></a> converts cancer cases into years of life lost and years lived with disability, using GBD 2017 disability weights and a reference life expectancy of 84 years:</p>
-<div id="30c10ea8" class="cell" data-execution_count="8">
+<div id="00d2d1ab" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>burden <span class="op">=</span> sim.analyzers[<span class="st">'dalys'</span>]</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>i2020 <span class="op">=</span> burden.years <span class="op">==</span> <span class="dv">2020</span></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'DALYs in 2020: </span><span class="sc">{</span><span class="bu">float</span>(burden.dalys[i2020][<span class="dv">0</span>])<span class="sc">:&gt;10,.0f}</span><span class="ss">'</span>)</span>
@@ -860,7 +860,7 @@ Mean age at cancer:                           44.6
 <section id="write-your-own" class="level2">
 <h2 class="anchored" data-anchor-id="write-your-own">Write your own</h2>
 <p>An analyzer is a class with two methods: <code>init_results</code> declares what it records, and <code>step</code> records it once per timestep. Here is one that answers a question a program manager would ask — how many women in the screening age range have never been screened? It also keeps a state of its own, whether each woman has been screened, from the women the screening delivery reached on each step.</p>
-<div id="5b9a9685" class="cell" data-execution_count="9">
+<div id="a18751b3" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> starsim <span class="im">as</span> ss</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> <span class="fu">UnscreenedWomen</span>(ss.Analyzer):</span>
@@ -888,7 +888,7 @@ Mean age at cancer:                           44.6
 </div>
 <p><code>scale=True</code> on the result tells HPVsim this is a count of people, so it gets multiplied up to national scale like every other count. <code>people.scale_flows</code> handles the per-agent weighting that <code>ms_agent_ratio</code> introduces.</p>
 <p>Attach it like any other analyzer:</p>
-<div id="57845175" class="cell" data-execution_count="10">
+<div id="3fb119dd" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>women <span class="op">=</span> ss.person.female <span class="op">&amp;</span> (ss.person.age <span class="op">&gt;=</span> <span class="dv">30</span>) <span class="op">&amp;</span> (ss.person.age <span class="op">&lt;</span> <span class="dv">50</span>)</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>screening <span class="op">=</span> ss.<span class="fu">screen</span>(hpv.<span class="fu">dx</span>(<span class="st">'via'</span>), <span class="va">who</span><span class="op">=</span>women, <span class="va">when</span><span class="op">=</span>ss.<span class="fu">schedule</span>(<span class="va">every</span><span class="op">=</span>ss.<span class="fu">years</span>(<span class="dv">1</span>), <span class="va">start</span><span class="op">=</span><span class="dv">2015</span>), <span class="va">coverage</span><span class="op">=</span><span class="fl">0.2</span>)</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>sim2 <span class="op">=</span> hpv.<span class="fu">Sim</span>(<span class="va">location</span><span class="op">=</span><span class="st">'nigeria'</span>, <span class="va">genotypes</span><span class="op">=</span>[<span class="dv">16</span>, <span class="dv">18</span>], <span class="va">n_agents</span><span class="op">=</span><span class="dv">2000</span>,</span>

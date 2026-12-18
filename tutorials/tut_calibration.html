@@ -586,7 +586,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>The genotype distribution of cancers</strong>, from typing studies. The same shape with a <code>genotype</code> column and no <code>age</code> column.</li>
 </ul>
 <p><code>nigeria_cancer_cases.csv</code> is the first kind and <code>nigeria_cancer_types.csv</code> is the third. Look at the second one before going further:</p>
-<div id="02ee3a80" class="cell" data-execution_count="1">
+<div id="8c8caa99" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> starsim <span class="im">as</span> ss</span>
@@ -637,7 +637,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>Its <code>genotype</code> column uses the names HPVsim knows: <code>16</code>, <code>18</code>, and <code>ohr</code> for the pooled other-high-risk group. Genotype labels in your own data will not necessarily match, and a label the model cannot resolve makes the whole calibration fail, so check them first. The names HPVsim accepts are in <code>hpv.GENOTYPE_KEYS</code>.</p>
 <p>Now load both targets. Pass a list of file paths, DataFrames, or a mix:</p>
-<div id="d226f1ca" class="cell" data-execution_count="2">
+<div id="9b0da0a1" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>targets <span class="op">=</span> hpv.data.<span class="fu">load_calib_data</span>([<span class="st">'nigeria_cancer_cases.csv'</span>,</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>                                    <span class="st">'nigeria_cancer_types.csv'</span>])</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>targets.T.<span class="fu">head</span>(<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -696,7 +696,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="choose-the-parameters-to-fit" class="level2">
 <h2 class="anchored" data-anchor-id="choose-the-parameters-to-fit">Choose the parameters to fit</h2>
 <p>Give each one with its bounds, as <a href="https://docs.starsim.org/api/internals.expressions.html#starsim.internals.expressions.par" title="0"><code>ss.par(starting value, bounds=[lowest, highest])</code></a>, and group them by what they belong to:</p>
-<div id="96456b7a" class="cell" data-execution_count="3">
+<div id="cda4080b" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pars <span class="op">=</span> <span class="bu">dict</span>(</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">beta</span> <span class="op">=</span> ss.<span class="fu">par</span>(<span class="fl">0.25</span>, <span class="va">bounds</span><span class="op">=</span>[<span class="fl">0.15</span>, <span class="fl">0.35</span>]),               <span class="co"># Overall transmissibility</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">hpv16</span> <span class="op">=</span> <span class="bu">dict</span>(<span class="va">rel_beta</span><span class="op">=</span>ss.<span class="fu">par</span>(<span class="fl">1.0</span>, <span class="va">bounds</span><span class="op">=</span>[<span class="fl">0.5</span>, <span class="fl">1.5</span>])),  <span class="co"># HPV16's transmissibility relative to the others</span></span>
@@ -709,7 +709,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="run-the-fit" class="level2">
 <h2 class="anchored" data-anchor-id="run-the-fit">Run the fit</h2>
 <p>The data and the parameters go on the sim, and <code>sim.fit()</code> searches for the values that make the sim closest to the data, with HPVsim’s goodness of fit, <a href="../api/calibration.html#hpvsim.calibration.gof" title="0"><code>hpv.calibration.gof</code></a>:</p>
-<div id="495eff25" class="cell" data-execution_count="4">
+<div id="980232ee" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> hpv.<span class="fu">Sim</span>(</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">location</span>       <span class="op">=</span> <span class="st">'nigeria'</span>,</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">genotypes</span>      <span class="op">=</span> [<span class="dv">16</span>, <span class="dv">18</span>, <span class="st">'ohr'</span>],   <span class="co"># Exactly the groups the data reports</span></span>
@@ -730,7 +730,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Every trial runs the model once with a different combination of parameter values, scores how far the model is from your data, and reports the score as <code>objective</code> — smaller is better:</p>
-<div id="0dbf7193" class="cell" data-execution_count="5">
+<div id="5e54b843" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fit.trials.<span class="fu">sort_values</span>(<span class="st">'objective'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="5">
 <div>
@@ -779,7 +779,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="look-at-the-fit-not-just-the-number" class="level2">
 <h2 class="anchored" data-anchor-id="look-at-the-fit-not-just-the-number">Look at the fit, not just the number</h2>
-<div id="edc7f71c" class="cell" data-execution_count="6">
+<div id="5c5ab076" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> hpv.<span class="fu">plot_calibration</span>(fit, <span class="va">top_n</span><span class="op">=</span><span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
@@ -805,7 +805,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="keep-the-result" class="level2">
 <h2 class="anchored" data-anchor-id="keep-the-result">Keep the result</h2>
 <p>The fit keeps each trial’s score and parameter values (<code>fit.trials</code>), not each trial’s full results. The best values are <code>fit.pars</code>, small enough to commit alongside your analysis, and <code>fit.sim</code> is the sim with them. To look at anything else — a projection past your data years, an extra analyzer — run the fitted model forward with <code>fit.project()</code>, which runs it with several seeds and returns a MultiSim:</p>
-<div id="9b1ecff3" class="cell" data-execution_count="7">
+<div id="71112ae5" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>proj <span class="op">=</span> fit.<span class="fu">project</span>(<span class="va">n_runs</span><span class="op">=</span><span class="dv">4</span>, <span class="va">stop</span><span class="op">=</span><span class="dv">2030</span>)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> proj.results.all_hpv.cum_cancers</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Cancers 1990-2030: </span><span class="sc">{</span><span class="bu">float</span>(r.<span class="fu">median</span>()[<span class="op">-</span><span class="dv">1</span>])<span class="sc">:,.0f}</span><span class="ss">'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>

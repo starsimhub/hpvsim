@@ -587,7 +587,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="wire-up-a-screen-and-treat-cascade" class="level2">
 <h2 class="anchored" data-anchor-id="wire-up-a-screen-and-treat-cascade">Wire up a screen-and-treat cascade</h2>
 <p>Real programs are a chain: screen, triage the positives, decide what treatment each woman needs, then deliver it. In HPVsim each link is its own delivery, and the next link is triggered by a result of the one before.</p>
-<div id="384eddbb" class="cell" data-execution_count="1">
+<div id="766c741e" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> starsim <span class="im">as</span> ss</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> hpvsim <span class="im">as</span> hpv</span>
@@ -611,7 +611,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="run-it-and-count-the-cancers" class="level2">
 <h2 class="anchored" data-anchor-id="run-it-and-count-the-cancers">Run it and count the cancers</h2>
-<div id="cffeab9a" class="cell" data-execution_count="2">
+<div id="90288fec" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>PARS <span class="op">=</span> <span class="bu">dict</span>(</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">location</span>       <span class="op">=</span> <span class="st">'nigeria'</span>,</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">genotypes</span>      <span class="op">=</span> [<span class="dv">16</span>, <span class="dv">18</span>, <span class="st">'hi5'</span>, <span class="st">'ohr'</span>],</span>
@@ -639,7 +639,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<div id="70412386" class="cell" data-execution_count="3">
+<div id="37fab785" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>baseline <span class="op">=</span> <span class="bu">float</span>(msim.sims[<span class="dv">0</span>].results.all_hpv.cum_cancers[<span class="op">-</span><span class="dv">1</span>])</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> s <span class="kw">in</span> msim.sims:</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    total <span class="op">=</span> <span class="bu">float</span>(s.results.all_hpv.cum_cancers[<span class="op">-</span><span class="dv">1</span>])</span>
@@ -656,7 +656,7 @@ Screen every year           1,983,209 cancers    55.4% averted</code></pre>
 <section id="add-therapeutic-vaccination" class="level2">
 <h2 class="anchored" data-anchor-id="add-therapeutic-vaccination">Add therapeutic vaccination</h2>
 <p>A therapeutic vaccine is offered to women who already have HPV, to help them clear it. It is a treatment, delivered with <a href="https://docs.starsim.org/api/interventions.html#starsim.interventions.treat" title="0"><code>ss.treat</code></a>: either in rounds to an age group, or to the women a screening program has just found. Here we add the second kind on top of the five-yearly screening program:</p>
-<div id="adaf62f2" class="cell" data-execution_count="4">
+<div id="03bb31ac" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> <span class="fu">screen_then_txvx</span>(coverage):</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    cascade <span class="op">=</span> <span class="fu">screen_and_treat</span>(coverage)</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    screening <span class="op">=</span> cascade[<span class="dv">0</span>]</span>
@@ -682,7 +682,7 @@ Screen, treat, and vaccinate      2,966,073 cancers</code></pre>
 <section id="build-your-own-product" class="level2">
 <h2 class="anchored" data-anchor-id="build-your-own-product">Build your own product</h2>
 <p>Every product is a table. To make your own treatment, give one row per health state with the efficacy you want. The states HPVsim knows are <code>susceptible</code>, <code>latent</code>, <code>precin</code>, <code>cin</code>, and <code>cancerous</code>:</p>
-<div id="06a72f2c" class="cell" data-execution_count="5">
+<div id="378472f4" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>my_product <span class="op">=</span> pd.<span class="fu">DataFrame</span>({</span>

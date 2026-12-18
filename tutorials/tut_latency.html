@@ -577,7 +577,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="the-two-parameters" class="level2">
 <h2 class="anchored" data-anchor-id="the-two-parameters">The two parameters</h2>
 <p>Latency is off unless you turn it on. Two per-genotype parameters control it:</p>
-<div id="c7174a39" class="cell" data-execution_count="1">
+<div id="925834fe" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> starsim <span class="im">as</span> ss</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> hpvsim <span class="im">as</span> hpv</span>
@@ -598,7 +598,7 @@ hpv_reactivation: probperyear(0.025)</code></pre>
 </section>
 <section id="three-ways-to-run-it" class="level2">
 <h2 class="anchored" data-anchor-id="three-ways-to-run-it">Three ways to run it</h2>
-<div id="2acf0244" class="cell" data-execution_count="2">
+<div id="65466467" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>PARS <span class="op">=</span> <span class="bu">dict</span>(</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">location</span>       <span class="op">=</span> <span class="st">'nigeria'</span>,</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">genotypes</span>      <span class="op">=</span> [<span class="dv">16</span>, <span class="dv">18</span>, <span class="st">'hi5'</span>, <span class="st">'ohr'</span>],</span>
@@ -618,7 +618,7 @@ hpv_reactivation: probperyear(0.025)</code></pre>
 </div>
 <p>Passing <code>hpv_control_prob=0.5</code> as a bare keyword applies it to every genotype in the run. To set it for one genotype only, nest it: <code>pars=dict(hpv16=dict(hpv_control_prob=0.5))</code>. Check it landed with <code>sim.diseases.&lt;genotype&gt;.pars.hpv_control_prob</code> after <code>init()</code> — a run in which the parameter failed to route looks exactly like a run in which latency does nothing.</p>
 <p>Because cancer is rare, run each arm with three random seeds so we can tell a real difference from a lucky one:</p>
-<div id="bd622d60" class="cell" data-execution_count="3">
+<div id="3799a9fd" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>runs <span class="op">=</span> {}</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> label, latency_pars <span class="kw">in</span> arms.<span class="fu">items</span>():</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    runs[label] <span class="op">=</span> []</span>
@@ -630,7 +630,7 @@ hpv_reactivation: probperyear(0.025)</code></pre>
 </section>
 <section id="what-changes" class="level2">
 <h2 class="anchored" data-anchor-id="what-changes">What changes</h2>
-<div id="c2678d9f" class="cell" data-execution_count="4">
+<div id="7517573c" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'</span><span class="sc">{</span><span class="st">""</span><span class="sc">:26s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">"latent women"</span><span class="sc">:&gt;14s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">"reactivations"</span><span class="sc">:&gt;14s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">"HPV prev"</span><span class="sc">:&gt;10s}</span><span class="ss">'</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f' </span><span class="sc">{</span><span class="st">"cancers"</span><span class="sc">:&gt;12s}</span><span class="ss"> </span><span class="sc">{</span><span class="st">"seed range"</span><span class="sc">:&gt;25s}</span><span class="ss">'</span>)</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> label, sims <span class="kw">in</span> runs.<span class="fu">items</span>():</span>
@@ -656,7 +656,7 @@ Latency on, fast wake-up       54,829,941    132,542,864      0.206    2,563,345
 </section>
 <section id="see-the-reservoir" class="level2">
 <h2 class="anchored" data-anchor-id="see-the-reservoir">See the reservoir</h2>
-<div id="9e7deed9" class="cell" data-execution_count="5">
+<div id="21087a35" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>slow <span class="op">=</span> runs[<span class="st">'Latency on, slow wake-up'</span>][<span class="dv">0</span>]</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> slow.<span class="fu">plot</span>([<span class="st">'all_hpv_latent'</span>, <span class="st">'all_hpv_prevalence'</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
@@ -667,7 +667,7 @@ Latency on, fast wake-up       54,829,941    132,542,864      0.206    2,563,345
 </div>
 </div>
 </div>
-<div id="7f2ee837" class="cell" data-execution_count="6">
+<div id="a2ac4a1e" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>fast <span class="op">=</span> runs[<span class="st">'Latency on, fast wake-up'</span>][<span class="dv">0</span>]</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> fast.<span class="fu">plot</span>([<span class="st">'all_hpv_latent'</span>, <span class="st">'all_hpv_prevalence'</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
@@ -683,7 +683,7 @@ Latency on, fast wake-up       54,829,941    132,542,864      0.206    2,563,345
 <section id="latency-does-not-affect-every-genotype-equally" class="level2">
 <h2 class="anchored" data-anchor-id="latency-does-not-affect-every-genotype-equally">Latency does not affect every genotype equally</h2>
 <p>A woman latent for one genotype is out of that genotype’s cancer pathway but is still available to the others, so latency reshapes the genotype mix as well as changing the total:</p>
-<div id="559209b5" class="cell" data-execution_count="7">
+<div id="992204b8" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> label <span class="kw">in</span> (<span class="st">'Latency off (default)'</span>, <span class="st">'Latency on, slow wake-up'</span>):</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    sim <span class="op">=</span> runs[label][<span class="dv">0</span>]</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    per_genotype <span class="op">=</span> {k: <span class="bu">float</span>(m.results.cum_cancers[<span class="op">-</span><span class="dv">1</span>])</span>
@@ -710,7 +710,7 @@ Latency on, slow wake-up  (total 1,746,234)
 <section id="when-hiv-is-in-the-model" class="level2">
 <h2 class="anchored" data-anchor-id="when-hiv-is-in-the-model">When HIV is in the model</h2>
 <p>If the sim contains HIV, a woman’s reactivation hazard is also multiplied by <code>rel_reactivation</code>, chosen by her CD4 stratum. Both strata default to 1.0 — no effect — because there is no calibrated value to use. If you want HIV to accelerate reactivation, set it yourself:</p>
-<div id="a8ee6e36" class="cell" data-execution_count="8">
+<div id="487750b7" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>example <span class="op">=</span> hpv.<span class="fu">Sim</span>(<span class="op">**</span>PARS, <span class="va">rand_seed</span><span class="op">=</span><span class="dv">0</span>, <span class="va">hpv_control_prob</span><span class="op">=</span><span class="fl">0.5</span>,</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>                  <span class="va">model_hiv</span><span class="op">=</span><span class="st">'transmission'</span>,</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>                  <span class="va">hiv_pars</span><span class="op">=</span><span class="bu">dict</span>(<span class="va">beta_m2f</span><span class="op">=</span><span class="fl">0.015</span>,</span>

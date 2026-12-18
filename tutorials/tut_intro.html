@@ -580,7 +580,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>HPVsim is a Python package. Install it with:</p>
 <pre><code>pip install hpvsim</code></pre>
 <p>Then import it. The rest of this tutorial series uses <a href="../api/hpv.html#hpvsim.hpv" title="0"><code>hpv</code></a> as the short name:</p>
-<div id="77e7fb87" class="cell" data-execution_count="1">
+<div id="be6fb30e" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> hpvsim <span class="im">as</span> hpv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
@@ -593,7 +593,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="set-up-a-country-model" class="level2">
 <h2 class="anchored" data-anchor-id="set-up-a-country-model">Set up a country model</h2>
 <p>Everything a run needs is a keyword argument to <a href="../api/sim.html#hpvsim.sim.Sim" title="0"><code>hpv.Sim</code></a>. We collect them in a dictionary so later steps can reuse them:</p>
-<div id="348d57f4" class="cell" data-execution_count="2">
+<div id="3109a846" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pars <span class="op">=</span> <span class="bu">dict</span>(</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">location</span>       <span class="op">=</span> <span class="st">'nigeria'</span>,                <span class="co"># Age structure, births and deaths for Nigeria</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">genotypes</span>      <span class="op">=</span> [<span class="dv">16</span>, <span class="dv">18</span>, <span class="st">'hi5'</span>, <span class="st">'ohr'</span>],   <span class="co"># HPV16, HPV18, and two pooled high-risk groups</span></span>
@@ -612,7 +612,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="run-it" class="level2">
 <h2 class="anchored" data-anchor-id="run-it">Run it</h2>
-<div id="f7aa75fc" class="cell" data-execution_count="3">
+<div id="39051361" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> hpv.<span class="fu">Sim</span>(<span class="op">**</span>pars)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>sim.<span class="fu">run</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="3">
@@ -620,7 +620,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>The run takes a few seconds. Now plot the two cancer outputs side by side — cumulative cases, and age-standardized incidence per 100,000 women per year, which is what cancer registries and GLOBOCAN report:</p>
-<div id="6cae3047" class="cell" data-execution_count="4">
+<div id="9d7650da" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sim.<span class="fu">plot</span>([<span class="st">'all_hpv_cum_cancers'</span>, <span class="st">'all_hpv_asr_cancer_incidence'</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
@@ -637,7 +637,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="find-the-numbers" class="level2">
 <h2 class="anchored" data-anchor-id="find-the-numbers">Find the numbers</h2>
 <p>Results are grouped by module. Each genotype has its own set, and <code>all_hpv</code> pools them:</p>
-<div id="5699a118" class="cell" data-execution_count="5">
+<div id="4e001138" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>years <span class="op">=</span> sim.results.timevec.years                      <span class="co"># Calendar years</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Cancers by 2070, all genotypes:'</span>,</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f'</span><span class="sc">{</span><span class="bu">float</span>(sim.results.all_hpv.cum_cancers[<span class="op">-</span><span class="dv">1</span>])<span class="sc">:,.0f}</span><span class="ss">'</span>)</span>
@@ -656,7 +656,7 @@ Cancers to 2020:               848,837</code></pre>
 <section id="add-a-vaccination-program" class="level2">
 <h2 class="anchored" data-anchor-id="add-a-vaccination-program">Add a vaccination program</h2>
 <p>Now the question that motivates most HPVsim work: how much cancer does vaccinating girls prevent? We give the bivalent vaccine to 90% of girls aged 9 to 14 from 2015, and run that alongside the unchanged model:</p>
-<div id="83869fb9" class="cell" data-execution_count="6">
+<div id="c6d249c5" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> starsim <span class="im">as</span> ss</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>girls <span class="op">=</span> ss.person.female <span class="op">&amp;</span> (ss.person.age <span class="op">&gt;=</span> <span class="dv">9</span>) <span class="op">&amp;</span> (ss.person.age <span class="op">&lt;</span> <span class="dv">14</span>)</span>
@@ -678,7 +678,7 @@ Cancers to 2020:               848,837</code></pre>
 </div>
 <p>The two curves sit on top of each other for decades, then separate and keep diverging. That delay is real: girls vaccinated in 2015 do not reach the ages where cervical cancer occurs until the 2040s and beyond.</p>
 <p>The headline number is cumulative cancers averted over the whole window:</p>
-<div id="4054ef53" class="cell" data-execution_count="7">
+<div id="8a797495" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>baseline, vaccinated <span class="op">=</span> msim.sims</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>c0 <span class="op">=</span> <span class="bu">float</span>(baseline.results.all_hpv.cum_cancers[<span class="op">-</span><span class="dv">1</span>])</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>c1 <span class="op">=</span> <span class="bu">float</span>(vaccinated.results.all_hpv.cum_cancers[<span class="op">-</span><span class="dv">1</span>])</span>
@@ -696,7 +696,7 @@ Averted:                                   951,785  (20.8%)</code></pre>
 <section id="why-not-just-quote-one-year" class="level2">
 <h2 class="anchored" data-anchor-id="why-not-just-quote-one-year">Why not just quote one year?</h2>
 <p>It is tempting to pick a year and report the ratio between the two runs. Look at what happens if you do:</p>
-<div id="71a6883e" class="cell" data-execution_count="8">
+<div id="9229f462" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>yrs <span class="op">=</span> baseline.results.timevec.years</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>a0 <span class="op">=</span> baseline.results.all_hpv.asr_cancer_incidence</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>a1 <span class="op">=</span> vaccinated.results.all_hpv.asr_cancer_incidence</span>

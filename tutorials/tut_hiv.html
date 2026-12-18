@@ -634,7 +634,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="impose-a-known-hiv-epidemic">Impose a known HIV epidemic</h2>
 <p>Most country work starts from national HIV estimates — UNAIDS, Spectrum, or a national survey — and wants the model to reproduce them rather than generate its own. That is <code>model_hiv='incidence'</code>: HPVsim takes the incidence curve directly and does not transmit HIV over the network at all.</p>
 <p>It needs two tables. Both use five-year age bands, which is the shape UNAIDS and Spectrum output. Here we build plausible South African curves; in real work you would read your country’s files:</p>
-<div id="0b8d3c54" class="cell" data-execution_count="1">
+<div id="4d22f51f" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> hpvsim <span class="im">as</span> hpv</span>
@@ -713,7 +713,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p><code>incidence</code> is the annual rate at which uninfected people in each band acquire HIV, by sex and calendar year. <code>art_coverage</code> is the fraction of HIV-positive people in each band who are on treatment. Band widths do not have to be five years, and do not have to be equal; the first and last bands extend to cover ages outside the range you supply.</p>
 <p>ART data is required in this mode, because treatment restores CD4 and therefore removes the HPV effects. HPVsim adds the ART program for you:</p>
-<div id="241732fe" class="cell" data-execution_count="2">
+<div id="29c23b16" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>PARS <span class="op">=</span> <span class="bu">dict</span>(</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">location</span>       <span class="op">=</span> <span class="st">'south africa'</span>,</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">genotypes</span>      <span class="op">=</span> [<span class="dv">16</span>, <span class="dv">18</span>, <span class="st">'hi5'</span>, <span class="st">'ohr'</span>],</span>
@@ -751,7 +751,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="read-hpv-by-hiv-status" class="level2">
 <h2 class="anchored" data-anchor-id="read-hpv-by-hiv-status">Read HPV by HIV status</h2>
 <p>The HIV module records HPV prevalence separately for HIV-positive and HIV-negative people:</p>
-<div id="15737920" class="cell" data-execution_count="3">
+<div id="65fb48c8" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> <span class="fu">prevalence_ratio</span>(run):</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""HPV prevalence in HIV+ people, in HIV- people, and the ratio."""</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> run.results.hiv_effects</span>
@@ -773,7 +773,7 @@ Ratio: 1.50</code></pre>
 <section id="separate-the-biology-from-everything-else" class="level2">
 <h2 class="anchored" data-anchor-id="separate-the-biology-from-everything-else">Separate the biology from everything else</h2>
 <p>Set both <code>rel_sus</code> strata to 1 and rerun. Because HIV is an imposed input here, the HIV epidemic is the same in both arms — so the only thing that changed is the effect of HIV on HPV acquisition:</p>
-<div id="b3ace1ef" class="cell" data-execution_count="4">
+<div id="cafa309f" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>no_biology <span class="op">=</span> hpv.<span class="fu">Sim</span>(<span class="op">**</span>PARS, <span class="va">model_hiv</span><span class="op">=</span><span class="st">'incidence'</span>, <span class="va">hiv_data</span><span class="op">=</span>HIV_DATA,</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>                     <span class="va">hiv_pars</span><span class="op">=</span><span class="bu">dict</span>(<span class="va">rel_sus_lo</span><span class="op">=</span><span class="fl">1.0</span>, <span class="va">rel_sus_hi</span><span class="op">=</span><span class="fl">1.0</span>))</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>no_biology.<span class="fu">run</span>()</span>
@@ -792,7 +792,7 @@ Prevalence ratio, that effect switched off:          1.64</code></pre>
 <section id="let-hiv-spread-through-the-sexual-network-instead" class="level2">
 <h2 class="anchored" data-anchor-id="let-hiv-spread-through-the-sexual-network-instead">Let HIV spread through the sexual network instead</h2>
 <p>If you want to simulate the transmission of HIV rather than simply imposing incidence, <code>model_hiv='transmission'</code> puts HIV on the same sexual network HPV uses and lets prevalence emerge:</p>
-<div id="899be7c9" class="cell" data-execution_count="5">
+<div id="d30d8c31" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>network_hiv <span class="op">=</span> hpv.<span class="fu">Sim</span>(<span class="op">**</span>PARS, <span class="va">model_hiv</span><span class="op">=</span><span class="st">'transmission'</span>,</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>                      <span class="va">hiv_pars</span><span class="op">=</span><span class="bu">dict</span>(<span class="va">beta_m2f</span><span class="op">=</span><span class="fl">0.015</span>))</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>network_hiv.<span class="fu">run</span>()</span>
@@ -815,7 +815,7 @@ Prevalence ratio, that effect switched off:          1.64</code></pre>
 <section id="hiv-stratified-cancer-results" class="level2">
 <h2 class="anchored" data-anchor-id="hiv-stratified-cancer-results">HIV-stratified cancer results</h2>
 <p>Cancers split by HIV status sit on the pooled HPV results:</p>
-<div id="ab73a642" class="cell" data-execution_count="6">
+<div id="792eb8cf" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>pooled <span class="op">=</span> sim.results.all_hpv</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>with_hiv <span class="op">=</span> <span class="bu">float</span>(np.<span class="fu">asarray</span>(pooled.new_cancers_with_hiv).<span class="bu">sum</span>())</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>no_hiv <span class="op">=</span> <span class="bu">float</span>(np.<span class="fu">asarray</span>(pooled.new_cancers_no_hiv).<span class="bu">sum</span>())</span>

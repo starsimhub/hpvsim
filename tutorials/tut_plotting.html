@@ -580,7 +580,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>In this tutorial we take one finished run and get four things out of it: a single-panel figure, an HPV summary figure, a table you can hand to a spreadsheet, and a saved file you can reopen next week.</p>
 <section id="the-run-we-will-use" class="level2">
 <h2 class="anchored" data-anchor-id="the-run-we-will-use">The run we will use</h2>
-<div id="b53e1a0b" class="cell" data-execution_count="1">
+<div id="e93267b8" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> starsim <span class="im">as</span> ss</span>
@@ -607,7 +607,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="one-result-at-a-time" class="level2">
 <h2 class="anchored" data-anchor-id="one-result-at-a-time">One result at a time</h2>
 <p>Name any result and you get one panel:</p>
-<div id="f761158e" class="cell" data-execution_count="2">
+<div id="0346da35" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sim.<span class="fu">plot</span>(<span class="st">'asr_cancer_incidence'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
@@ -618,7 +618,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Pass a list of fully-qualified names for several panels. Names are the module name and the result name joined by an underscore:</p>
-<div id="25eefd87" class="cell" data-execution_count="3">
+<div id="d9742404" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sim.<span class="fu">plot</span>([<span class="st">'all_hpv_prevalence'</span>, <span class="st">'all_hpv_cum_cancers'</span>,</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>                <span class="st">'all_hpv_asr_cancer_mortality'</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
@@ -634,7 +634,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="the-hpv-summary-figure" class="level2">
 <h2 class="anchored" data-anchor-id="the-hpv-summary-figure">The HPV summary figure</h2>
 <p><a href="../api/plotting.html#hpvsim.plotting.plot_sim" title="0"><code>hpv.plot_sim</code></a> draws the four panels an HPV modeller usually wants first: cumulative cancers, HPV prevalence by age, cancers by age, and which genotypes are causing the cancers. It needs a <a href="../api/analyzers.html#hpvsim.analyzers.by_age" title="0"><code>hpv.by_age</code></a> analyzer recording <code>cancers</code> and a prevalence, which is why we attached one above:</p>
-<div id="0039cb5d" class="cell" data-execution_count="4">
+<div id="64187f9c" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> hpv.<span class="fu">plot_sim</span>(sim)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>/home/runner/work/hpvsim/hpvsim/hpvsim/plotting.py:415: UserWarning: Tight layout not applied. tight_layout cannot make Axes height small enough to accommodate all Axes decorations.
@@ -652,7 +652,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="genotypes-over-time" class="level2">
 <h2 class="anchored" data-anchor-id="genotypes-over-time">Genotypes over time</h2>
-<div id="bb46599d" class="cell" data-execution_count="5">
+<div id="72d1206c" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> hpv.<span class="fu">plot_by_genotype</span>(sim, <span class="va">key</span><span class="op">=</span><span class="st">'cum_cancers'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
@@ -663,7 +663,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>The same numbers as a table, with one column per genotype:</p>
-<div id="4929a96c" class="cell" data-execution_count="6">
+<div id="7d65dc0f" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>hpv.<span class="fu">results_by_genotype</span>(sim, <span class="va">key</span><span class="op">=</span><span class="st">'cum_cancers'</span>, <span class="va">normalize</span><span class="op">=</span><span class="va">True</span>).<span class="fu">tail</span>(<span class="dv">3</span>).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="6">
 <div>
@@ -718,7 +718,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="a-table-you-can-share" class="level2">
 <h2 class="anchored" data-anchor-id="a-table-you-can-share">A table you can share</h2>
 <p>Every result shares the time axis in <code>sim.results.timevec</code>, so assembling a tidy table is a few lines. Slicing a result with <code>[:]</code> gives you the underlying array:</p>
-<div id="da4a56e2" class="cell" data-execution_count="7">
+<div id="f399ad5d" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.<span class="fu">DataFrame</span>({</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">'year'</span>:           sim.results.timevec.years,</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">'hpv_prevalence'</span>: sim.results.all_hpv.prevalence[:],</span>
@@ -777,7 +777,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Counts like <code>new_cancers</code> are per timestep, not per year. At the default quarter-year timestep there are four rows per calendar year, so a yearly total is the sum of all four. <code>resample('year')</code> does that for you and returns one row per year:</p>
-<div id="3c88424a" class="cell" data-execution_count="8">
+<div id="b4e5b681" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>annual <span class="op">=</span> sim.results.all_hpv.new_cancers.<span class="fu">resample</span>(<span class="st">'year'</span>, <span class="va">use_years</span><span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Cancers in 2035:'</span>, <span class="bu">round</span>(<span class="bu">float</span>(annual.values[annual.timevec <span class="op">==</span> <span class="dv">2035</span>][<span class="dv">0</span>])))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -789,7 +789,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="printing-a-run" class="level2">
 <h2 class="anchored" data-anchor-id="printing-a-run">Printing a run</h2>
 <p><code>summarize()</code> prints the last value of every result — a quick check that nothing came out as zero or a NaN:</p>
-<div id="3b95ebdf" class="cell" data-execution_count="9">
+<div id="86dde651" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>sim.<span class="fu">summarize</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="9">
 <div>
@@ -859,11 +859,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>To see what a genotype’s natural-history parameters are set to:</p>
-<div id="45870b2f" class="cell" data-execution_count="10">
+<div id="1a185c76" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sim.diseases.hpv16.pars)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Pars(
-    init_prev        = ss.bernoulli(p=&lt;function _ExclusiveSeeder.for_genotype.&lt;locals&gt;.callback at 0x7f2ae6a10ea0&gt;),
+    init_prev        = ss.bernoulli(p=&lt;function _ExclusiveSeeder.for_genotype.&lt;locals&gt;.callback at 0x7f185d114d60&gt;),
     beta             = 0.25,
     dur_precin       = ss.lognormal(mean=ss.years(3), std=ss.years(9)),
     dur_cin          = ss.lognormal(mean=ss.years(5), std=ss.years(20)),
@@ -896,7 +896,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="saving" class="level2">
 <h2 class="anchored" data-anchor-id="saving">Saving</h2>
 <p>Save a figure with Matplotlib:</p>
-<div id="7fe02c97" class="cell" data-execution_count="11">
+<div id="7ebbc8bf" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pylab <span class="im">as</span> plt</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>sim.<span class="fu">plot</span>(<span class="st">'asr_cancer_incidence'</span>)</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>plt.<span class="fu">gcf</span>().<span class="fu">savefig</span>(<span class="st">'my-incidence.png'</span>, <span class="va">dpi</span><span class="op">=</span><span class="dv">150</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -912,7 +912,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Save a whole run with <code>sim.save()</code> and reopen it with <a href="https://docs.starsim.org/api/utils.html#starsim.utils.load" title="0"><code>ss.load()</code></a>. Saving strips the random number generators and internal cross-references first, so the file stays around a megabyte. You can stop a run partway, save, reload, and carry on:</p>
-<div id="6d55bcdc" class="cell" data-execution_count="12">
+<div id="dc7e2180" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>partial <span class="op">=</span> hpv.<span class="fu">Sim</span>(<span class="va">location</span><span class="op">=</span><span class="st">'nigeria'</span>, <span class="va">genotypes</span><span class="op">=</span>[<span class="dv">16</span>, <span class="dv">18</span>], <span class="va">n_agents</span><span class="op">=</span><span class="dv">2000</span>,</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>                  <span class="va">start</span><span class="op">=</span><span class="dv">1990</span>, <span class="va">stop</span><span class="op">=</span><span class="dv">2030</span>, <span class="va">verbose</span><span class="op">=</span><span class="dv">0</span>, <span class="va">label</span><span class="op">=</span><span class="st">'Paused run'</span>)</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>partial.<span class="fu">run</span>(<span class="va">until</span><span class="op">=</span><span class="dv">2010</span>)</span>
@@ -929,7 +929,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="changing-how-figures-look" class="level2">
 <h2 class="anchored" data-anchor-id="changing-how-figures-look">Changing how figures look</h2>
 <p><code>hpv.options</code> sets defaults for every HPVsim figure — resolution, font size, and plot style. <code>hpv.options.help()</code> lists them all. The two built-in styles are <code>'hpvsim'</code> (the default) and <code>'simple'</code>, and any Matplotlib style name also works:</p>
-<div id="372aeb74" class="cell" data-execution_count="13">
+<div id="b7561a18" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sim.<span class="fu">plot</span>(<span class="st">'asr_cancer_incidence'</span>, <span class="va">style</span><span class="op">=</span><span class="st">'simple'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
@@ -940,7 +940,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>To change a setting for one block of code only, use <code>with_style</code>:</p>
-<div id="c75b17b2" class="cell" data-execution_count="14">
+<div id="b6c157d1" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pylab <span class="im">as</span> plt</span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> hpv.options.<span class="fu">with_style</span>(<span class="va">fontsize</span><span class="op">=</span><span class="dv">8</span>):</span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    fig <span class="op">=</span> sim.<span class="fu">plot</span>(<span class="st">'asr_cancer_incidence'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
