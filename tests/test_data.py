@@ -41,7 +41,7 @@ def test_pop_by_age_follows_starsim():
     assert set(pba['year']) == set(range(1950, 2101))
     assert set(pba['age']) == set(range(105))
     for year in [1990, 2020]:
-        named = ss.population('vietnam', year=year).named
+        named = ss.population('vietnam', year=year).metadata
         row = pba[pba['year'] == year]
         assert np.isclose(row['female'].sum(), named.female.sum(), rtol=1e-9)
         assert np.isclose((row['male'] + row['female']).sum(), named.total, rtol=1e-9)

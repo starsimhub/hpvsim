@@ -98,7 +98,7 @@ def pop_by_year(location):
     by_sex = dict(male=[], female=[]) # For each sex, the counts by single year of age (columns) in each year of the data (rows)
     for data_year in data_years:
         try:
-            pop = ss.population(location, year=int(data_year)).named
+            pop = ss.population(location, year=int(data_year)).metadata
         except KeyError as E: # The place is not known: Starsim's message suggests the nearest names
             errormsg = f'hpv.load_country: location "{location}" not recognized: {E}'
             raise ValueError(errormsg) from E

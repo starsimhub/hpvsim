@@ -35,4 +35,4 @@ jobs:
 
       - name: Render docs
         working-directory: ./docs
-        run: ./render --jobs 4 --no-cache # Without the Jupyter cache: parallel jobs starting with none can fail creating it
+        run: ./render --jobs 4
