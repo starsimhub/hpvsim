@@ -3,7 +3,7 @@ name: Test HPVsim docs
 env:
   PYTHON: "3.13"
   PACKAGE: hpvsim # Import name, imported once before rendering so font caches etc. don't end up in notebook output
-  INSTALL: pip install -e . -r docs/requirements.txt # Install the package and what the docs need
+  INSTALL: pip install -e ".[hiv]" -r docs/requirements.txt # Install the package and what the docs need; [hiv] pulls in STIsim, which the HIV tutorial needs
 # --- End of settings
 
 # Builds the docs for every PR, without publishing them; publish_docs.yaml publishes them on every merge to main
