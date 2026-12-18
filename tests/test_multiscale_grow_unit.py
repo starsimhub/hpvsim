@@ -1,6 +1,3 @@
-import sys, os
-WT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, WT)
 import hpvsim as hpv
 import starsim as ss
 import numpy as np
@@ -91,7 +88,6 @@ def ratio1_sim():
     return sim
 
 def test_ratio_param_and_fine_state_exist():
-    assert hpv.__file__.startswith(WT), f'wrong hpvsim loaded: {hpv.__file__}'
     # Checked at ratio==1, where grow is a no-op, so nothing is seeded fine.
     sim1 = hpv.Sim(location='nigeria', n_agents=500, start=2000, stop=2002,
                    ms_agent_ratio=1)
