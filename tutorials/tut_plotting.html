@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.12.99">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -76,18 +76,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="..//assets/favicon.ico" rel="icon">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bb62276ab45c84d9efd712f51ff97b5a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-5a1953863e1f72ef3b996ef827f01ca7.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bb62276ab45c84d9efd712f51ff97b5a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-e245705f882940e90beafad8d6c9ed53.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-def3cfbc858f0fdcd1fbfcb24e629d84.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-e245705f882940e90beafad8d6c9ed53.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-5f934333b9cb001fe9db7f716924a364.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-cb249ba130f789a842292e0ffd9447c3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-5f934333b9cb001fe9db7f716924a364.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-931db318d2d7f010e52070e60a6e1fdb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-fa1fa8826b07bf04cb58c0e84da2bd7e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-931db318d2d7f010e52070e60a6e1fdb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -122,7 +123,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link rel="stylesheet" href="../assets/styles.css">
 </head>
 
-<body class="nav-sidebar floating nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -145,6 +146,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       for (let i=0; i < toggles.length; i++) {
         const toggle = toggles[i];
         if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
           if (alternate) {
             toggle.classList.add("alternate");
           } else {
@@ -174,13 +176,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       manageTransitions('#quarto-margin-sidebar .nav-link', true);
       // Switch the toggles
       setColorSchemeToggle(alternate)
-      // Hack to workaround the fact that safari doesn't
-      // properly recolor the scrollbar when toggling (#1455)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
       if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
         manageTransitions("body", false);
-        window.scrollTo(0, 1);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
         setTimeout(() => {
-          window.scrollTo(0, 0);
+          window.scrollTo(0, scrollY);
           manageTransitions("body", true);
         }, 40);
       }
@@ -274,6 +282,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       // Read the current dark / light value
       let toAlternate = !hasAlternateSentinel();
       toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
       setStyleSentinel(toAlternate);
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
@@ -288,7 +297,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a href="../index.html" class="navbar-brand navbar-brand-logo">
@@ -296,8 +305,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <img src="../assets/starsim-logo.png" alt="" class="navbar-logo dark-content">
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -340,17 +348,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a href="https://github.com/starsimhub/hpvsim" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-github"></i></a>
     <a href="mailto:info@hpvsim.org" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-envelope-at-fill"></i></a>
     <a href="https://hpvsim.org" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-globe"></i></a>
-  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
-  <nav class="quarto-secondary-nav">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
     <div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../tutorials/tut_intro.html"><strong>Tutorials</strong></a></li><li class="breadcrumb-item"><a href="../tutorials/tut_plotting.html">T2 - Plotting, printing, and saving</a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../tutorials/tut_intro.html"><strong>Tutorials</strong></a></li><li class="breadcrumb-item"><a href="../tutorials/tut_plotting.html">T2 - Plotting, printing, and saving</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
   </nav>
@@ -358,7 +367,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
     <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
         <li class="sidebar-item">
@@ -387,13 +396,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
- <span class="menu-text"><strong>Tutorials</strong></span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label"><strong>Tutorials</strong></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../tutorials/tut_intro.html" class="sidebar-item-text sidebar-link">
@@ -453,12 +459,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../user-guide/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><strong>User guide</strong></span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+ <span class="menu-text" id="quarto-sidebar-section-2-label"><strong>User guide</strong></span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="Toggle section: <strong>User guide</strong>">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
       </div>
-      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../user-guide/natural-history.html" class="sidebar-item-text sidebar-link">
@@ -533,7 +539,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="3">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active" data-toc-expanded="3">
     <h2 id="toc-title">On this page</h2>
    
   <ul>
@@ -549,10 +555,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="toc-actions"><ul><li><a href="https://github.com/starsimhub/hpvsim/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../tutorials/tut_intro.html"><strong>Tutorials</strong></a></li><li class="breadcrumb-item"><a href="../tutorials/tut_plotting.html">T2 - Plotting, printing, and saving</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../tutorials/tut_intro.html"><strong>Tutorials</strong></a></li><li class="breadcrumb-item"><a href="../tutorials/tut_plotting.html">T2 - Plotting, printing, and saving</a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title">T2 - Plotting, printing, and saving</h1>
 </div>
@@ -574,26 +580,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>In this tutorial we take one finished run and get four things out of it: a single-panel figure, an HPV summary figure, a table you can hand to a spreadsheet, and a saved file you can reopen next week.</p>
 <section id="the-run-we-will-use" class="level2">
 <h2 class="anchored" data-anchor-id="the-run-we-will-use">The run we will use</h2>
-<div id="22b3e427" class="cell" data-execution_count="1">
+<div id="b53e1a0b" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> starsim <span class="im">as</span> ss</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> hpvsim <span class="im">as</span> hpv</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> hpv.Sim(</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    location       <span class="op">=</span> <span class="st">'nigeria'</span>,</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    genotypes      <span class="op">=</span> [<span class="dv">16</span>, <span class="dv">18</span>, <span class="st">'hi5'</span>, <span class="st">'ohr'</span>],</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    n_agents       <span class="op">=</span> <span class="dv">2000</span>,</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    start          <span class="op">=</span> <span class="dv">1990</span>,</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    stop           <span class="op">=</span> <span class="dv">2040</span>,</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    ms_agent_ratio <span class="op">=</span> <span class="dv">25</span>,</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    verbose        <span class="op">=</span> <span class="dv">0</span>,                                     <span class="co"># No progress messages</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    analyzers      <span class="op">=</span> [hpv.by_age([<span class="st">'cancers'</span>, <span class="st">'hpv_prevalence'</span>])],</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    label          <span class="op">=</span> <span class="st">'Nigeria baseline'</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> hpv.<span class="fu">Sim</span>(</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="va">location</span>       <span class="op">=</span> <span class="st">'nigeria'</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="va">genotypes</span>      <span class="op">=</span> [<span class="dv">16</span>, <span class="dv">18</span>, <span class="st">'hi5'</span>, <span class="st">'ohr'</span>],</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="va">n_agents</span>       <span class="op">=</span> <span class="dv">2000</span>,</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="va">start</span>          <span class="op">=</span> <span class="dv">1990</span>,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="va">stop</span>           <span class="op">=</span> <span class="dv">2040</span>,</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="va">ms_agent_ratio</span> <span class="op">=</span> <span class="dv">25</span>,</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="va">verbose</span>        <span class="op">=</span> <span class="dv">0</span>,                                     <span class="co"># No progress messages</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="va">analyzers</span>      <span class="op">=</span> [hpv.<span class="fu">by_age</span>([<span class="st">'cancers'</span>, <span class="st">'hpv_prevalence'</span>])],</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="va">label</span>          <span class="op">=</span> <span class="st">'Nigeria baseline'</span>,</span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>sim.run()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>sim.<span class="fu">run</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="1">
-<pre><code>Sim(Nigeria baseline; n=2000; 1990—2040; demographics=births, deaths, agemigration; networks=sexualnetwork; diseases=hpv16, hpv18, hi5, ohr; connectors=crossimmunity, _exclusiveseeder; analyzers=all_hpv, by_age)</code></pre>
+<pre><code>Sim(Nigeria baseline; n=97120924 (2000 agents); years(1990)—years(2040); demographics=births, deaths, agemigration; networks=sexualnetwork; diseases=hpv16, hpv18, hi5, ohr; connectors=crossimmunity, _exclusiveseeder; analyzers=all_hpv, by_age)</code></pre>
 </div>
 </div>
 <p><code>verbose=0</code> keeps the run silent, and <code>verbose=-1</code> silences the setup messages too. Setting <code>verbose=0.25</code> prints an update once a simulated year, which is what you want when a run is long enough that you start wondering whether it is stuck.</p>
@@ -601,30 +607,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="one-result-at-a-time" class="level2">
 <h2 class="anchored" data-anchor-id="one-result-at-a-time">One result at a time</h2>
 <p>Name any result and you get one panel:</p>
-<div id="a6b129d9" class="cell" data-execution_count="2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sim.plot(<span class="st">'asr_cancer_incidence'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Figure(768x576)</code></pre>
-</div>
+<div id="f761158e" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sim.<span class="fu">plot</span>(<span class="st">'asr_cancer_incidence'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="tut_plotting_files/figure-html/cell-3-output-2.png" width="758" height="566" class="figure-img"></p>
+<p><img src="tut_plotting_files/figure-html/cell-3-output-1.png" width="758" height="566" class="figure-img"></p>
 </figure>
 </div>
 </div>
 </div>
 <p>Pass a list of fully-qualified names for several panels. Names are the module name and the result name joined by an underscore:</p>
-<div id="c10ae839" class="cell" data-execution_count="3">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sim.plot([<span class="st">'all_hpv_prevalence'</span>, <span class="st">'all_hpv_cum_cancers'</span>,</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>                <span class="st">'all_hpv_asr_cancer_mortality'</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Figure(768x576)</code></pre>
-</div>
+<div id="25eefd87" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sim.<span class="fu">plot</span>([<span class="st">'all_hpv_prevalence'</span>, <span class="st">'all_hpv_cum_cancers'</span>,</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>                <span class="st">'all_hpv_asr_cancer_mortality'</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="tut_plotting_files/figure-html/cell-4-output-2.png" width="875" height="566" class="figure-img"></p>
+<p><img src="tut_plotting_files/figure-html/cell-4-output-1.png" width="881" height="566" class="figure-img"></p>
 </figure>
 </div>
 </div>
@@ -634,16 +634,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="the-hpv-summary-figure" class="level2">
 <h2 class="anchored" data-anchor-id="the-hpv-summary-figure">The HPV summary figure</h2>
 <p><a href="../api/plotting.html#hpvsim.plotting.plot_sim" title="0"><code>hpv.plot_sim</code></a> draws the four panels an HPV modeller usually wants first: cumulative cancers, HPV prevalence by age, cancers by age, and which genotypes are causing the cancers. It needs a <a href="../api/analyzers.html#hpvsim.analyzers.by_age" title="0"><code>hpv.by_age</code></a> analyzer recording <code>cancers</code> and a prevalence, which is why we attached one above:</p>
-<div id="0bc5dc63" class="cell" data-execution_count="4">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> hpv.plot_sim(sim)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="0039cb5d" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> hpv.<span class="fu">plot_sim</span>(sim)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
-<pre><code>/home/robyn/hpvsim/hpvsim/plotting.py:415: UserWarning: Tight layout not applied. tight_layout cannot make Axes height small enough to accommodate all Axes decorations.
+<pre><code>/home/runner/work/hpvsim/hpvsim/hpvsim/plotting.py:415: UserWarning: Tight layout not applied. tight_layout cannot make Axes height small enough to accommodate all Axes decorations.
   fig.tight_layout()</code></pre>
 </div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="tut_plotting_files/figure-html/cell-5-output-2.png" width="983" height="1472" class="figure-img"></p>
+<p><img src="tut_plotting_files/figure-html/cell-5-output-2.png" width="983" height="1452" class="figure-img"></p>
 </figure>
 </div>
 </div>
@@ -652,8 +652,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="genotypes-over-time" class="level2">
 <h2 class="anchored" data-anchor-id="genotypes-over-time">Genotypes over time</h2>
-<div id="6b3eea58" class="cell" data-execution_count="5">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> hpv.plot_by_genotype(sim, key<span class="op">=</span><span class="st">'cum_cancers'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="bb46599d" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> hpv.<span class="fu">plot_by_genotype</span>(sim, <span class="va">key</span><span class="op">=</span><span class="st">'cum_cancers'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -663,8 +663,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>The same numbers as a table, with one column per genotype:</p>
-<div id="d9f3a086" class="cell" data-execution_count="6">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>hpv.results_by_genotype(sim, key<span class="op">=</span><span class="st">'cum_cancers'</span>, normalize<span class="op">=</span><span class="va">True</span>).tail(<span class="dv">3</span>).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="4929a96c" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>hpv.<span class="fu">results_by_genotype</span>(sim, <span class="va">key</span><span class="op">=</span><span class="st">'cum_cancers'</span>, <span class="va">normalize</span><span class="op">=</span><span class="va">True</span>).<span class="fu">tail</span>(<span class="dv">3</span>).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="6">
 <div>
 
@@ -689,24 +689,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">2039.498630</th>
-<td>0.538</td>
-<td>0.188</td>
-<td>0.123</td>
-<td>0.152</td>
+<td>0.445</td>
+<td>0.176</td>
+<td>0.234</td>
+<td>0.144</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">2039.750685</th>
-<td>0.537</td>
-<td>0.187</td>
-<td>0.123</td>
-<td>0.153</td>
+<td>0.449</td>
+<td>0.174</td>
+<td>0.234</td>
+<td>0.143</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">2040.000000</th>
-<td>0.537</td>
-<td>0.187</td>
-<td>0.124</td>
-<td>0.153</td>
+<td>0.451</td>
+<td>0.173</td>
+<td>0.235</td>
+<td>0.142</td>
 </tr>
 </tbody>
 </table>
@@ -718,15 +718,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="a-table-you-can-share" class="level2">
 <h2 class="anchored" data-anchor-id="a-table-you-can-share">A table you can share</h2>
 <p>Every result shares the time axis in <code>sim.results.timevec</code>, so assembling a tidy table is a few lines. Slicing a result with <code>[:]</code> gives you the underlying array:</p>
-<div id="314a0a98" class="cell" data-execution_count="7">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.DataFrame({</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">'year'</span>:           sim.results.timevec.years,</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">'hpv_prevalence'</span>: sim.results.all_hpv.prevalence[:],</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">'new_cancers'</span>:    sim.results.all_hpv.new_cancers[:],</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">'incidence'</span>:      sim.results.all_hpv.asr_cancer_incidence[:],</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>df.to_csv(<span class="st">'my-nigeria-results.csv'</span>, index<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>df.tail(<span class="dv">4</span>).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="da4a56e2" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.<span class="fu">DataFrame</span>({</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">'year'</span>:           sim.results.timevec.years,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">'hpv_prevalence'</span>: sim.results.all_hpv.prevalence[:],</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">'new_cancers'</span>:    sim.results.all_hpv.new_cancers[:],</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">'incidence'</span>:      sim.results.all_hpv.asr_cancer_incidence[:],</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>df.<span class="fu">to_csv</span>(<span class="st">'my-nigeria-results.csv'</span>, <span class="va">index</span><span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>df.<span class="fu">tail</span>(<span class="dv">4</span>).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="7">
 <div>
 
@@ -745,30 +745,30 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <th data-quarto-table-cell-role="th">197</th>
 <td>2039.249</td>
-<td>0.057</td>
-<td>9580.697</td>
-<td>30.478</td>
+<td>0.155</td>
+<td>13596.929</td>
+<td>43.859</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">198</th>
 <td>2039.499</td>
-<td>0.056</td>
-<td>9580.697</td>
-<td>38.016</td>
+<td>0.156</td>
+<td>13596.929</td>
+<td>40.920</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">199</th>
 <td>2039.751</td>
-<td>0.054</td>
-<td>1916.139</td>
-<td>7.542</td>
+<td>0.157</td>
+<td>27193.858</td>
+<td>94.454</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">200</th>
 <td>2040.000</td>
-<td>0.052</td>
-<td>3832.279</td>
-<td>17.363</td>
+<td>0.158</td>
+<td>11654.511</td>
+<td>27.633</td>
 </tr>
 </tbody>
 </table>
@@ -776,228 +776,134 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p>Counts like <code>new_cancers</code> are per timestep, not per year. At the default quarter-year timestep there are four rows per calendar year, so a yearly total is the sum of all four. <code>annualize()</code> does that for you and returns one row per year:</p>
-<div id="808b64cc" class="cell" data-execution_count="8">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>annual <span class="op">=</span> sim.results.all_hpv.new_cancers.annualize()</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>annual_years <span class="op">=</span> np.floor(annual.timevec.years).astype(<span class="bu">int</span>)</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Cancers in 2035:'</span>, <span class="bu">round</span>(<span class="bu">float</span>(annual.values[annual_years <span class="op">==</span> <span class="dv">2035</span>][<span class="dv">0</span>])))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Counts like <code>new_cancers</code> are per timestep, not per year. At the default quarter-year timestep there are four rows per calendar year, so a yearly total is the sum of all four. <code>resample('year')</code> does that for you and returns one row per year:</p>
+<div id="3c88424a" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>annual <span class="op">=</span> sim.results.all_hpv.new_cancers.<span class="fu">resample</span>(<span class="st">'year'</span>, <span class="va">use_years</span><span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Cancers in 2035:'</span>, <span class="bu">round</span>(<span class="bu">float</span>(annual.values[annual.timevec <span class="op">==</span> <span class="dv">2035</span>][<span class="dv">0</span>])))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Cancers in 2035: 36407</code></pre>
+<pre><code>Cancers in 2035: 66042</code></pre>
 </div>
 </div>
-<p>An annualized timestamp sits in the middle of its year, so match on <a href="https://numpy.org/doc/stable/reference/generated/numpy.floor.html#np.floor" title="1"><code>np.floor</code></a> of the year rather than on equality.</p>
+<p>With <code>use_years=True</code>, each row is labeled by the year it covers, as an integer.</p>
 </section>
 <section id="printing-a-run" class="level2">
 <h2 class="anchored" data-anchor-id="printing-a-run">Printing a run</h2>
 <p><code>summarize()</code> prints the last value of every result — a quick check that nothing came out as zero or a NaN:</p>
-<div id="c8603513" class="cell" data-execution_count="9">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>sim.summarize()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="3b95ebdf" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>sim.<span class="fu">summarize</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="9">
-<pre><code>#0. 'births_new':                      1691636.5531194028
-#1. 'births_cumulative':               154981125.07249495
-#2. 'births_cbr':                      32.10674071057154
-#3. 'deaths_new':                      706874.3331293532
-#4. 'deaths_cumulative':               65128007.29509699
-#5. 'deaths_cmr':                      13.530661552925302
-#6. 'agemigration_new_immigrants':     1987525.0477254898
-#7. 'agemigration_new_emigrants':      2062667.771647059
-#8. 'crossimmunity_n_rel_sev_sampled': 222498110.22170147
-#9. 'sexualnetwork_n_edges':           56927454.72306467
-#10. 'hpv16_n_susceptible':             183389001.71875986
-#11. 'hpv16_n_infected':                8117900.868094551
-#12. 'hpv16_n_precin':                  7324790.9998480715
-#13. 'hpv16_n_cin':                     793110.011890725
-#14. 'hpv16_n_cancerous':               78208.9844069465
-#15. 'hpv16_n_undetected_cancerous':    11754.227899809322
-#16. 'hpv16_n_latent':                  0.0
-#17. 'hpv16_prevalence':                0.04425645387999213
-#18. 'hpv16_new_infections':            1460937.1753482588
-#19. 'hpv16_cum_infections':            293648372.245
-#20. 'hpv16_new_cancers':               3012.4380673786736
-#21. 'hpv16_new_undetected_cancers':    3231.697808784479
-#22. 'hpv16_new_cancer_deaths':         2030.5357985099631
-#23. 'hpv16_cum_cancers':               605500.0515431139
-#24. 'hpv16_cum_cancer_deaths':         408137.6955005028
-#25. 'hpv16_sum_age_at_cancer':         133819.88265808206
-#26. 'hpv16_sum_age_at_cancer_death':   95902.3387437911
-#27. 'hpv16_new_reactivations':         0.0
-#28. 'hpv18_n_susceptible':             188677858.59311283
-#29. 'hpv18_n_infected':                2829041.591791663
-#30. 'hpv18_n_precin':                  2575386.849075121
-#31. 'hpv18_n_cin':                     253654.8786472959
-#32. 'hpv18_n_cancerous':               29838.39256771899
-#33. 'hpv18_n_undetected_cancerous':    3937.1421393630458
-#34. 'hpv18_n_latent':                  0.0
-#35. 'hpv18_prevalence':                0.018033490385270433
-#36. 'hpv18_new_infections':            553392.5156865672
-#37. 'hpv18_cum_infections':            111231895.653
-#38. 'hpv18_new_cancers':               1048.633511884597
-#39. 'hpv18_new_undetected_cancers':    1124.8977672943859
-#40. 'hpv18_new_cancer_deaths':         877.0389372125721
-#41. 'hpv18_cum_cancers':               210775.33588880414
-#42. 'hpv18_cum_cancer_deaths':         176284.82637972702
-#43. 'hpv18_sum_age_at_cancer':         45933.967657258814
-#44. 'hpv18_sum_age_at_cancer_death':   40566.135768537766
-#45. 'hpv18_new_reactivations':         0.0
-#46. 'hi5_n_susceptible':               189389127.523724
-#47. 'hi5_n_infected':                  2117772.6293605873
-#48. 'hi5_n_precin':                    1935462.9931778673
-#49. 'hi5_n_cin':                       182309.67656135582
-#50. 'hi5_n_cancerous':                 20410.221746466847
-#51. 'hi5_n_undetected_cancerous':      2878.9756204115424
-#52. 'hi5_n_latent':                    0.0
-#53. 'hi5_prevalence':                  0.015322361835658086
-#54. 'hi5_new_infections':              407775.4497587064
-#55. 'hi5_cum_infections':              81962865.4015
-#56. 'hi5_new_cancers':                 695.9113306143236
-#57. 'hi5_new_undetected_cancers':      705.4443625405472
-#58. 'hi5_new_cancer_deaths':           581.5149474996402
-#59. 'hi5_cum_cancers':                 139878.17745347897
-#60. 'hi5_cum_cancer_deaths':           116884.50444742761
-#61. 'hi5_sum_age_at_cancer':           32899.31720165767
-#62. 'hi5_sum_age_at_cancer_death':     29718.567271679593
-#63. 'hi5_new_reactivations':           0.0
-#64. 'ohr_n_susceptible':               187936236.3171062
-#65. 'ohr_n_infected':                  3570663.8773442633
-#66. 'ohr_n_precin':                    3260754.697209244
-#67. 'ohr_n_cin':                       309909.28207242984
-#68. 'ohr_n_cancerous':                 22774.41396780912
-#69. 'ohr_n_undetected_cancerous':      3546.2878534715305
-#70. 'ohr_n_latent':                    0.0
-#71. 'ohr_prevalence':                  0.024236729379236183
-#72. 'ohr_new_infections':              690429.8526890548
-#73. 'ohr_cum_infections':              138776400.3905
-#74. 'ohr_new_cancers':                 857.9728733601248
-#75. 'ohr_new_undetected_cancers':      877.0389372125721
-#76. 'ohr_new_cancer_deaths':           629.1801071307583
-#77. 'ohr_cum_cancers':                 172452.5475453851
-#78. 'ohr_cum_cancer_deaths':           126465.20153328232
-#79. 'ohr_sum_age_at_cancer':           39703.79281520582
-#80. 'ohr_sum_age_at_cancer_death':     31911.359643167325
-#81. 'ohr_new_reactivations':           0.0
-#82. 'all_hpv_n_infected':              14833597.612435136
-#83. 'all_hpv_n_precin':                13451155.96935184
-#84. 'all_hpv_n_cin':                   1511948.1894510922
-#85. 'all_hpv_n_cancerous':             151231.99990592475
-#86. 'all_hpv_n_undetected_cancerous':  22116.634553595486
-#87. 'all_hpv_n_latent':                0.0
-#88. 'all_hpv_new_infections':          3112534.9934825874
-#89. 'all_hpv_cum_infections':          625619533.69
-#90. 'all_hpv_new_cancers':             5614.9557832377195
-#91. 'all_hpv_new_undetected_cancers':  5939.078875831984
-#92. 'all_hpv_new_cancer_deaths':       4118.269790352933
-#93. 'all_hpv_cum_cancers':             1128606.112430782
-#94. 'all_hpv_cum_cancer_deaths':       827772.2278609397
-#95. 'all_hpv_sum_age_at_cancer':       252356.96033220438
-#96. 'all_hpv_sum_age_at_cancer_death': 198098.40142717576
-#97. 'all_hpv_new_reactivations':       0.0
-#98. 'all_hpv_n_susceptible':           176824533.76460895
-#99. 'all_hpv_prevalence':              0.0882726178425758
-#100. 'all_hpv_cum_infections_unique':   116980314.03299999
-#101. 'all_hpv_asr_cancer_incidence':    32.72696987166942
-#102. 'all_hpv_asr_cancer_mortality':    0.0
-#103. 'all_hpv_cancer_incidence':        22.49765513785443
-#104. 'by_age_cancers_0_5':              0.0
-#105. 'by_age_cancers_5_10':             0.0
-#106. 'by_age_cancers_10_15':            0.0
-#107. 'by_age_cancers_15_20':            19.06606385244722
-#108. 'by_age_cancers_20_25':            266.92489215859547
-#109. 'by_age_cancers_25_30':            610.1140415026454
-#110. 'by_age_cancers_30_35':            886.5719638117989
-#111. 'by_age_cancers_35_40':            886.5719584848019
-#112. 'by_age_cancers_40_45':            714.977374934449
-#113. 'by_age_cancers_45_50':            619.6470414668881
-#114. 'by_age_cancers_50_55':            514.7836956054252
-#115. 'by_age_cancers_55_60':            352.72215996228624
-#116. 'by_age_cancers_60_65':            352.72215285962386
-#117. 'by_age_cancers_65_70':            200.19364559137728
-#118. 'by_age_cancers_70_75':            114.39637423635529
-#119. 'by_age_cancers_75_80':            28.59909400300522
-#120. 'by_age_cancers_80_85':            28.599092227339614
-#121. 'by_age_cancers_85_90':            0.0
-#122. 'by_age_cancers_90_95':            0.0
-#123. 'by_age_cancers_95_100':           0.0
-#124. 'by_age_hpv_prevalence_0_5':       0.0
-#125. 'by_age_hpv_prevalence_5_10':      0.0
-#126. 'by_age_hpv_prevalence_10_15':     0.005620187758039498
-#127. 'by_age_hpv_prevalence_15_20':     0.0933949602350815
-#128. 'by_age_hpv_prevalence_20_25':     0.1942416571117752
-#129. 'by_age_hpv_prevalence_25_30':     0.20489501749253392
-#130. 'by_age_hpv_prevalence_30_35':     0.1933895565977144
-#131. 'by_age_hpv_prevalence_35_40':     0.186722213615529
-#132. 'by_age_hpv_prevalence_40_45':     0.20556477101436302
-#133. 'by_age_hpv_prevalence_45_50':     0.17172362384808004
-#134. 'by_age_hpv_prevalence_50_55':     0.1250138446429179
-#135. 'by_age_hpv_prevalence_55_60':     0.08072598712213004
-#136. 'by_age_hpv_prevalence_60_65':     0.05418341685160624
-#137. 'by_age_hpv_prevalence_65_70':     0.034200778409991583
-#138. 'by_age_hpv_prevalence_70_75':     0.023633606593467443
-#139. 'by_age_hpv_prevalence_75_80':     0.011985523057452853
-#140. 'by_age_hpv_prevalence_80_85':     0.003675248431023303
-#141. 'by_age_hpv_prevalence_85_90':     0.00044007400115627553
-#142. 'by_age_hpv_prevalence_90_95':     0.0
-#143. 'by_age_hpv_prevalence_95_100':    0.0
-#144. 'n_alive':                         221111769.02284333
-#145. 'n_female':                        125238779.77527861
-#146. 'new_deaths':                      809592.7544303482
-#147. 'new_emigrants':                   583421.566925373
-#148. 'cum_deaths':                      162728143.6405</code></pre>
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">value</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">result</th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">births.birth</th>
+<td>230,565,075</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">births.cbr</th>
+<td>24.9</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">deaths.death</th>
+<td>152,139,928</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">deaths.cmr</th>
+<td>16.4</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">agemigration.new_immigrants</th>
+<td>185,646,647</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">...</th>
+<td>...</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">alive</th>
+<td>308,389,997</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">female</th>
+<td>151,588,276</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">birth</th>
+<td>230,565,075</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">death</th>
+<td>124,988,801</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">emigration</th>
+<td>76,286,545</td>
+</tr>
+</tbody>
+</table>
+
+<p>142 rows × 1 columns</p>
+</div>
 </div>
 </div>
 <p>To see what a genotype’s natural-history parameters are set to:</p>
-<div id="53e34494" class="cell" data-execution_count="10">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sim.diseases.hpv16.pars)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="45870b2f" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sim.diseases.hpv16.pars)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>#0. 'init_prev':        ss.bernoulli(p=&lt;function
-_ExclusiveSeeder.for_genotype.&lt;locals&gt;.callback at 0x76460a99e2a0&gt;)
-#1. 'beta':             0.25
-#2. 'dur_precin':       ss.lognorm_ex(mean=3.0, std=9.0)
-#3. 'dur_cin':          ss.lognorm_ex(mean=5.0, std=20.0)
-#4. 'dur_cancer':       ss.lognorm_ex(mean=8.0, std=3.0)
-#5. 'dur_inf_male':     ss.lognorm_ex(mean=1.0, std=1.0)
-#6. 'cin_fn':
-    #0. 'form':   'logf2'
-    #1. 'k':      0.3
-    #2. 'x_infl': 0
-    #3. 'ttc':    50
-#7. 'cancer_fn':
-    #0. 'method':         'cin_integral'
-    #1. 'transform_prob': 0.002
-    #2. 'form':           'logf2'
-    #3. 'k':              0.3
-    #4. 'x_infl':         0
-    #5. 'ttc':            50
-#8. 'imm_init':         ss.uniform(low=0.5, high=0.95)
-#9. 'cell_imm_init':    ss.uniform(low=0.3, high=0.9)
-#10. 'age_risk':
-    #0. 'age':     30
-    #1. 'age_end': 50
-    #2. 'risk':    2
-#11. 'rel_beta':         1.0
-#12. 'transf2m':         1.0
-#13. 'transm2f':         2.0
-#14. 'sero_prob':        0.75
-#15. 'ms_agent_ratio':   25
-#16. 'hpv_control_prob': 0.0
-#17. 'hpv_reactivation': probperyear(0.025)
-#18. 'dur_undetected':   ss.lognorm_ex(mean=1, std=1)</code></pre>
+<pre><code>Pars(
+    init_prev        = ss.bernoulli(p=&lt;function _ExclusiveSeeder.for_genotype.&lt;locals&gt;.callback at 0x7f2ae6a10ea0&gt;),
+    beta             = 0.25,
+    dur_precin       = ss.lognormal(mean=ss.years(3), std=ss.years(9)),
+    dur_cin          = ss.lognormal(mean=ss.years(5), std=ss.years(20)),
+    dur_cancer       = ss.lognormal(mean=ss.years(8), std=ss.years(3)),
+    dur_inf_male     = ss.lognormal(mean=ss.years(1), std=ss.years(1)),
+    cin_fn           = Pars(form='logf2', k=0.3, x_infl=0, ttc=50),
+    cancer_fn        = Pars(
+        method         = 'cin_integral',
+        transform_prob = 0.002,
+        form           = 'logf2',
+        k              = 0.3,
+        x_infl         = 0,
+        ttc            = 50,
+    ),
+    imm_init         = ss.uniform(low=0.5, high=0.95),
+    cell_imm_init    = ss.uniform(low=0.3, high=0.9),
+    age_risk         = Pars(age=30, age_end=50, risk=2),
+    rel_beta         = 1.0,
+    transf2m         = 1.0,
+    transm2f         = 2.0,
+    sero_prob        = 0.75,
+    ms_agent_ratio   = 25,
+    hpv_control_prob = 0.0,
+    hpv_reactivation = probperyear(0.025),
+    dur_undetected   = ss.lognormal(mean=ss.years(1), std=ss.years(1)),
+)</code></pre>
 </div>
 </div>
 </section>
 <section id="saving" class="level2">
 <h2 class="anchored" data-anchor-id="saving">Saving</h2>
 <p>Save a figure with Matplotlib:</p>
-<div id="28ea920f" class="cell" data-execution_count="11">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pylab <span class="im">as</span> plt</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>sim.plot(<span class="st">'asr_cancer_incidence'</span>)</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>plt.gcf().savefig(<span class="st">'my-incidence.png'</span>, dpi<span class="op">=</span><span class="dv">150</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Figure(768x576)</code></pre>
-</div>
+<div id="7fe02c97" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pylab <span class="im">as</span> plt</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>sim.<span class="fu">plot</span>(<span class="st">'asr_cancer_incidence'</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>plt.<span class="fu">gcf</span>().<span class="fu">savefig</span>(<span class="st">'my-incidence.png'</span>, <span class="va">dpi</span><span class="op">=</span><span class="dv">150</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="tut_plotting_files/figure-html/cell-12-output-2.png" width="758" height="566" class="figure-img"></p>
+<p><img src="tut_plotting_files/figure-html/cell-12-output-1.png" width="758" height="566" class="figure-img"></p>
 </figure>
 </div>
 </div>
@@ -1006,15 +912,15 @@ _ExclusiveSeeder.for_genotype.&lt;locals&gt;.callback at 0x76460a99e2a0&gt;)
 </div>
 </div>
 <p>Save a whole run with <code>sim.save()</code> and reopen it with <a href="https://docs.starsim.org/api/utils.html#starsim.utils.load" title="0"><code>ss.load()</code></a>. Saving strips the random number generators and internal cross-references first, so the file stays around a megabyte. You can stop a run partway, save, reload, and carry on:</p>
-<div id="09d8adeb" class="cell" data-execution_count="12">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>partial <span class="op">=</span> hpv.Sim(location<span class="op">=</span><span class="st">'nigeria'</span>, genotypes<span class="op">=</span>[<span class="dv">16</span>, <span class="dv">18</span>], n_agents<span class="op">=</span><span class="dv">2000</span>,</span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>                  start<span class="op">=</span><span class="dv">1990</span>, stop<span class="op">=</span><span class="dv">2030</span>, verbose<span class="op">=</span><span class="dv">0</span>, label<span class="op">=</span><span class="st">'Paused run'</span>)</span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>partial.run(until<span class="op">=</span><span class="dv">2010</span>)</span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>partial.save(<span class="st">'my-paused-run.sim'</span>)</span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>resumed <span class="op">=</span> ss.load(<span class="st">'my-paused-run.sim'</span>)</span>
-<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>resumed.run()</span>
-<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Resumed and finished in'</span>, <span class="bu">float</span>(resumed.results.timevec.years[<span class="op">-</span><span class="dv">1</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="6d55bcdc" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>partial <span class="op">=</span> hpv.<span class="fu">Sim</span>(<span class="va">location</span><span class="op">=</span><span class="st">'nigeria'</span>, <span class="va">genotypes</span><span class="op">=</span>[<span class="dv">16</span>, <span class="dv">18</span>], <span class="va">n_agents</span><span class="op">=</span><span class="dv">2000</span>,</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>                  <span class="va">start</span><span class="op">=</span><span class="dv">1990</span>, <span class="va">stop</span><span class="op">=</span><span class="dv">2030</span>, <span class="va">verbose</span><span class="op">=</span><span class="dv">0</span>, <span class="va">label</span><span class="op">=</span><span class="st">'Paused run'</span>)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>partial.<span class="fu">run</span>(<span class="va">until</span><span class="op">=</span><span class="dv">2010</span>)</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>partial.<span class="fu">save</span>(<span class="st">'my-paused-run.sim'</span>)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>resumed <span class="op">=</span> ss.<span class="fu">load</span>(<span class="st">'my-paused-run.sim'</span>)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>resumed.<span class="fu">run</span>()</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Resumed and finished in'</span>, <span class="bu">float</span>(resumed.results.timevec.years[<span class="op">-</span><span class="dv">1</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Resumed and finished in 2030.0</code></pre>
 </div>
@@ -1023,31 +929,25 @@ _ExclusiveSeeder.for_genotype.&lt;locals&gt;.callback at 0x76460a99e2a0&gt;)
 <section id="changing-how-figures-look" class="level2">
 <h2 class="anchored" data-anchor-id="changing-how-figures-look">Changing how figures look</h2>
 <p><code>hpv.options</code> sets defaults for every HPVsim figure — resolution, font size, and plot style. <code>hpv.options.help()</code> lists them all. The two built-in styles are <code>'hpvsim'</code> (the default) and <code>'simple'</code>, and any Matplotlib style name also works:</p>
-<div id="1ca0d267" class="cell" data-execution_count="13">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sim.plot(<span class="st">'asr_cancer_incidence'</span>, style<span class="op">=</span><span class="st">'simple'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Figure(768x576)</code></pre>
-</div>
+<div id="372aeb74" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> sim.<span class="fu">plot</span>(<span class="st">'asr_cancer_incidence'</span>, <span class="va">style</span><span class="op">=</span><span class="st">'simple'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="tut_plotting_files/figure-html/cell-14-output-2.png" width="758" height="566" class="figure-img"></p>
+<p><img src="tut_plotting_files/figure-html/cell-14-output-1.png" width="758" height="566" class="figure-img"></p>
 </figure>
 </div>
 </div>
 </div>
 <p>To change a setting for one block of code only, use <code>with_style</code>:</p>
-<div id="68255b21" class="cell" data-execution_count="14">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pylab <span class="im">as</span> plt</span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> hpv.options.with_style(fontsize<span class="op">=</span><span class="dv">8</span>):</span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    fig <span class="op">=</span> sim.plot(<span class="st">'asr_cancer_incidence'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Figure(768x576)</code></pre>
-</div>
+<div id="c75b17b2" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pylab <span class="im">as</span> plt</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> hpv.options.<span class="fu">with_style</span>(<span class="va">fontsize</span><span class="op">=</span><span class="dv">8</span>):</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    fig <span class="op">=</span> sim.<span class="fu">plot</span>(<span class="st">'asr_cancer_incidence'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="tut_plotting_files/figure-html/cell-15-output-2.png" width="764" height="572" class="figure-img"></p>
+<p><img src="tut_plotting_files/figure-html/cell-15-output-1.png" width="764" height="572" class="figure-img"></p>
 </figure>
 </div>
 </div>
@@ -1061,15 +961,50 @@ _ExclusiveSeeder.for_genotype.&lt;locals&gt;.callback at 0x76460a99e2a0&gt;)
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
-      const a = window.document.createElement('a');
-      a.classList.add('top-right');
-      a.classList.add('quarto-color-scheme-toggle');
-      a.href = "";
-      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
       const i = window.document.createElement("i");
       i.classList.add('bi');
-      a.appendChild(i);
-      window.document.body.appendChild(a);
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
     }
     setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
@@ -1144,11 +1079,34 @@ _ExclusiveSeeder.for_genotype.&lt;locals&gt;.callback at 0x76460a99e2a0&gt;)
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
         var filterRegex = new RegExp('/' + window.location.host + '/');
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var opensNewContext = (link) => {
+        var target = (link.getAttribute("target") || "").toLowerCase();
+        return target !== "" && !["_self", "_parent", "_top"].includes(target);
+      }
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -1157,8 +1115,72 @@ _ExclusiveSeeder.for_genotype.&lt;locals&gt;.callback at 0x76460a99e2a0&gt;)
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+        if (opensNewContext(link)) {
+          describeNewWindow(link);
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -1172,6 +1194,7 @@ _ExclusiveSeeder.for_genotype.&lt;locals&gt;.callback at 0x76460a99e2a0&gt;)
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1334,44 +1357,54 @@ _ExclusiveSeeder.for_genotype.&lt;locals&gt;.callback at 0x76460a99e2a0&gt;)
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1470,7 +1503,10 @@ _ExclusiveSeeder.for_genotype.&lt;locals&gt;.callback at 0x76460a99e2a0&gt;)
     }
   });
   </script>
-<nav class="page-navigation">
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
       <a href="../tutorials/tut_intro.html" class="pagination-link" aria-label="T1 - Getting started">
         <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">T1 - Getting started</span>
@@ -1489,7 +1525,7 @@ _ExclusiveSeeder.for_genotype.&lt;locals&gt;.callback at 0x76460a99e2a0&gt;)
       &nbsp;
     </div>   
     <div class="nav-footer-center">
-<p>Docs built for HPVsim v3.2.0 (2026-09-19).<br>© 2020–2026, Gates Foundation. All rights reserved. <a href="https://www.gatesfoundation.org/Privacy-and-Cookies-Notice">Privacy and Cookies Notice</a> | <a href="https://www.gatesfoundation.org/Terms-of-Use">Terms of Use</a></p>
+<p>Docs built for HPVsim v3.4.0 (2026-12-10).<br>© 2020–2026, Gates Foundation. All rights reserved. <a href="https://www.gatesfoundation.org/Privacy-and-Cookies-Notice">Privacy and Cookies Notice</a> | <a href="https://www.gatesfoundation.org/Terms-of-Use">Terms of Use</a></p>
 <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/starsimhub/hpvsim/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
       <ul class="footer-items list-unstyled">

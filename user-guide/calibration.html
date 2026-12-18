@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.12.99">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -76,18 +76,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="..//assets/favicon.ico" rel="icon">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bb62276ab45c84d9efd712f51ff97b5a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-5a1953863e1f72ef3b996ef827f01ca7.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bb62276ab45c84d9efd712f51ff97b5a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-e245705f882940e90beafad8d6c9ed53.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-def3cfbc858f0fdcd1fbfcb24e629d84.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-e245705f882940e90beafad8d6c9ed53.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-5f934333b9cb001fe9db7f716924a364.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-cb249ba130f789a842292e0ffd9447c3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-5f934333b9cb001fe9db7f716924a364.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-931db318d2d7f010e52070e60a6e1fdb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-fa1fa8826b07bf04cb58c0e84da2bd7e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-931db318d2d7f010e52070e60a6e1fdb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -119,7 +120,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link rel="stylesheet" href="../assets/styles.css">
 </head>
 
-<body class="nav-sidebar floating nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -142,6 +143,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       for (let i=0; i < toggles.length; i++) {
         const toggle = toggles[i];
         if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
           if (alternate) {
             toggle.classList.add("alternate");
           } else {
@@ -171,13 +173,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       manageTransitions('#quarto-margin-sidebar .nav-link', true);
       // Switch the toggles
       setColorSchemeToggle(alternate)
-      // Hack to workaround the fact that safari doesn't
-      // properly recolor the scrollbar when toggling (#1455)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
       if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
         manageTransitions("body", false);
-        window.scrollTo(0, 1);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
         setTimeout(() => {
-          window.scrollTo(0, 0);
+          window.scrollTo(0, scrollY);
           manageTransitions("body", true);
         }, 40);
       }
@@ -271,6 +279,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       // Read the current dark / light value
       let toAlternate = !hasAlternateSentinel();
       toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
       setStyleSentinel(toAlternate);
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
@@ -285,7 +294,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a href="../index.html" class="navbar-brand navbar-brand-logo">
@@ -293,8 +302,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <img src="../assets/starsim-logo.png" alt="" class="navbar-logo dark-content">
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -337,17 +345,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a href="https://github.com/starsimhub/hpvsim" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-github"></i></a>
     <a href="mailto:info@hpvsim.org" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-envelope-at-fill"></i></a>
     <a href="https://hpvsim.org" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-globe"></i></a>
-  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
-  <nav class="quarto-secondary-nav">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
     <div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../user-guide/index.html"><strong>User guide</strong></a></li><li class="breadcrumb-item"><a href="../user-guide/calibration.html">Calibration</a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../user-guide/index.html"><strong>User guide</strong></a></li><li class="breadcrumb-item"><a href="../user-guide/calibration.html">Calibration</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
   </nav>
@@ -355,7 +364,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
     <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
         <li class="sidebar-item">
@@ -384,13 +393,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
- <span class="menu-text"><strong>Tutorials</strong></span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label"><strong>Tutorials</strong></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../tutorials/tut_intro.html" class="sidebar-item-text sidebar-link">
@@ -450,12 +456,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../user-guide/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><strong>User guide</strong></span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+ <span class="menu-text" id="quarto-sidebar-section-2-label"><strong>User guide</strong></span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="Toggle section: <strong>User guide</strong>">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
       </div>
-      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../user-guide/natural-history.html" class="sidebar-item-text sidebar-link">
@@ -530,7 +536,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="3">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active" data-toc-expanded="3">
     <h2 id="toc-title">On this page</h2>
    
   <ul>
@@ -543,10 +549,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="toc-actions"><ul><li><a href="https://github.com/starsimhub/hpvsim/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../user-guide/index.html"><strong>User guide</strong></a></li><li class="breadcrumb-item"><a href="../user-guide/calibration.html">Calibration</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../user-guide/index.html"><strong>User guide</strong></a></li><li class="breadcrumb-item"><a href="../user-guide/calibration.html">Calibration</a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title">Calibration</h1>
 </div>
@@ -566,7 +572,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>The default parameters are a point of departure, not a description of your setting. Calibration finds the values that best explain the data you have — and for cervical cancer that data is usually thin: a registry with counts by age band for one or two years, perhaps an HPV prevalence survey, perhaps a genotype distribution among a few hundred cases. The workflow is built around that, not around dense time series.</p>
-<p><a href="../api/calibration.html#hpvsim.calibration.Calibration" title="0"><code>hpv.Calibration</code></a> wraps Starsim’s calibration machinery, which uses <a href="https://optuna.org">Optuna</a> to search the parameter space. You give it a sim, the parameters to vary, and the data.</p>
+<p>HPVsim uses Starsim’s fitting, <code>sim.fit()</code>, with <a href="https://optuna.org">Optuna</a> to search the parameter space. The data and the parameters to vary, with their bounds, go on the sim (<a href="../api/sim.html#hpvsim.sim.Sim" title="0"><code>hpv.Sim(data=..., pars=...)</code></a>), and <a href="../api/calibration.html#hpvsim.calibration.gof" title="0"><code>hpv.calibration.gof</code></a> is HPVsim’s goodness of fit to that data.</p>
 <section id="telling-it-what-your-data-is" class="level2">
 <h2 class="anchored" data-anchor-id="telling-it-what-your-data-is">Telling it what your data is</h2>
 <p>Targets go in as one table, with a float year index named <code>t</code> and column names that say what each column is:</p>
@@ -597,93 +603,63 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <p>You can also pass a dictionary of data frames, or a list of long-format CSVs with columns <code>year, name, [age, sex, genotype,] value</code>.</p>
-<p>Age-stratified columns configure the model for you: HPVsim reads the band labels (<code>'0-30'</code>, <code>'70+'</code>) for the bin edges and the index for the years, attaches a <a href="../api/analyzers.html#hpvsim.analyzers.by_age" title="0"><code>by_age</code></a> analyzer with those settings, and extends <code>sim.pars.stop</code> past your last data year if the sim would have finished too early. Keeping analyzer bins and registry bins in sync by hand is a common source of quiet error, and this removes it.</p>
+<p>Age-stratified columns configure the model for you: <a href="../api/sim.html#hpvsim.sim.Sim" title="0"><code>hpv.Sim(data=...)</code></a> reads the band labels (<code>'0-30'</code>, <code>'70+'</code>) for the bin edges and the index for the years, attaches a <a href="../api/analyzers.html#hpvsim.analyzers.by_age" title="0"><code>by_age</code></a> analyzer with those settings, and extends <code>sim.pars.stop</code> past your last data year if the sim would have finished too early. Keeping analyzer bins and registry bins in sync by hand is a common source of quiet error, and this removes it.</p>
 <p>Missing cells are allowed: <code>NaN</code> is skipped, so a registry reporting 2015 and 2019 but not the years between costs you nothing.</p>
 </section>
 <section id="choosing-parameters-and-reading-the-mismatch" class="level2">
 <h2 class="anchored" data-anchor-id="choosing-parameters-and-reading-the-mismatch">Choosing parameters and reading the mismatch</h2>
-<p><code>calib_pars</code> is nested by scope, and each leaf is a list: <code>[best guess, low, high, step]</code>, with <code>step</code> optional.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>calib_pars <span class="op">=</span> <span class="bu">dict</span>(</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    beta <span class="op">=</span> [<span class="fl">0.25</span>, <span class="fl">0.10</span>, <span class="fl">0.40</span>, <span class="fl">0.05</span>],                    <span class="co"># all genotypes</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    hpv16 <span class="op">=</span> <span class="bu">dict</span>(cin_fn<span class="op">=</span><span class="bu">dict</span>(k<span class="op">=</span>[<span class="fl">0.30</span>, <span class="fl">0.15</span>, <span class="fl">0.50</span>, <span class="fl">0.05</span>])),</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    network <span class="op">=</span> <span class="bu">dict</span>(f_partners_casual<span class="op">=</span>[<span class="fl">0.5</span>, <span class="fl">0.1</span>, <span class="fl">0.9</span>, <span class="fl">0.05</span>]),</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    cross_immunity <span class="op">=</span> <span class="bu">dict</span>(own_imm_hr<span class="op">=</span>[<span class="fl">0.9</span>, <span class="fl">0.7</span>, <span class="fl">1.0</span>, <span class="fl">0.05</span>]),</span>
+<p>The parameters are nested by scope, and each one to fit is given with its bounds, as <a href="https://docs.starsim.org/api/internals.expressions.html#starsim.internals.expressions.par" title="0"><code>ss.par(best guess, bounds=[low, high])</code></a>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pars <span class="op">=</span> <span class="bu">dict</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">beta</span> <span class="op">=</span> ss.<span class="fu">par</span>(<span class="fl">0.25</span>, <span class="va">bounds</span><span class="op">=</span>[<span class="fl">0.10</span>, <span class="fl">0.40</span>]),                     <span class="co"># all genotypes</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">hpv16</span> <span class="op">=</span> <span class="bu">dict</span>(<span class="va">rel_beta</span><span class="op">=</span>ss.<span class="fu">par</span>(<span class="fl">1.0</span>, <span class="va">bounds</span><span class="op">=</span>[<span class="fl">0.5</span>, <span class="fl">1.5</span>])),</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">network</span> <span class="op">=</span> <span class="bu">dict</span>(<span class="va">f_partners_casual</span><span class="op">=</span>ss.<span class="fu">par</span>(<span class="fl">0.5</span>, <span class="va">bounds</span><span class="op">=</span>[<span class="fl">0.1</span>, <span class="fl">0.9</span>])),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="va">cross_immunity</span> <span class="op">=</span> <span class="bu">dict</span>(<span class="va">own_imm_hr</span><span class="op">=</span>ss.<span class="fu">par</span>(<span class="fl">0.9</span>, <span class="va">bounds</span><span class="op">=</span>[<span class="fl">0.7</span>, <span class="fl">1.0</span>])),</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The scopes are the same ones described in <a href="../user-guide/parameters.html">Parameters</a>. Flat dotted keys, and the older <code>dict(low=..., high=..., guess=...)</code> leaf form, are no longer accepted — both raise an error telling you which form to use.</p>
-<p>Mismatch is a weighted sum over columns. Each column’s error is normalized by the largest observed value in it, so a cancer count in the thousands and a prevalence of 0.1 contribute comparably; <code>weights={'all_hpv.prevalence': 2.0}</code> then adjusts deliberately. Because normalization depends on the data you supplied, mismatch values are comparable within one calibration and meaningless between two.</p>
-<p>Two defaults exist because of how rare cervical cancer is. <code>reseed=False</code> keeps the random seed fixed across trials — with reseeding, cancer counts move more with the seed than with the parameters, and the search converges on the luckiest seed rather than the best parameters. And Optuna trials are stored in an append-only journal file rather than SQLite, which deadlocks past about 32 concurrent workers.</p>
+<p>The scopes are the same ones described in <a href="../user-guide/parameters.html">Parameters</a>. Only a parameter at the top level of its module can be fitted, not one inside a parameter that is itself a dict, such as <code>hpv16.cin_fn.k</code>.</p>
+<p>Mismatch is a weighted sum over columns. Each column’s error is normalized by the largest observed value in it, so a cancer count in the thousands and a prevalence of 0.1 contribute comparably; <code>loss=functools.partial(hpv.calibration.gof, weights={'all_hpv.prevalence': 2.0})</code> then adjusts deliberately. Because normalization depends on the data you supplied, mismatch values are comparable within one calibration and meaningless between two.</p>
+<p>Cervical cancer is rare, so cancer counts move a lot with the random seed. Each Optuna trial runs with a seed of its own, so the search averages over that noise rather than fitting the luck of one seed; the noise is still there, so give the sim enough agents that it is small compared with the differences between parameter sets. To run many trials at once, pass <code>workers=</code>; <code>storage='fit.log'</code> keeps the trials in a file, so that calling <code>sim.fit()</code> again resumes the fit.</p>
 </section>
 <section id="checking-whether-the-fit-is-real" class="level2">
 <h2 class="anchored" data-anchor-id="checking-whether-the-fit-is-real">Checking whether the fit is real</h2>
-<p>A single best-fitting trial tells you very little when the outcome is a handful of rare events. Look at the spread of the best trials instead: <a href="../api/plotting.html#hpvsim.plotting.plot_calibration" title="0"><code>hpv.plot_calibration</code></a> re-runs the top trials and draws the model’s range against your data, one panel per target. <code>calib.df</code> holds every trial’s mismatch and parameter values — a flat mismatch across a parameter’s full range means your data cannot identify it, so fix it to a literature value rather than let the search wander.</p>
-<p>To inspect any output other than your targets, re-run the best trials with <code>hpv.make_calib_sims(calib, n=50, extract_fn=...)</code>; without an <code>extract_fn</code> you get 50 full sims back, which is many gigabytes. Use <code>calib.shrink()</code> before committing a calibration to source control.</p>
+<p>A single best-fitting trial tells you very little when the outcome is a handful of rare events. Look at the spread of the best trials instead: <a href="../api/plotting.html#hpvsim.plotting.plot_calibration" title="0"><code>hpv.plot_calibration</code></a> re-runs the top trials and draws the model’s range against your data, one panel per target. <code>fit.trials</code> holds every trial’s mismatch (<code>objective</code>) and parameter values — a flat mismatch across a parameter’s full range means your data cannot identify it, so fix it to a literature value rather than let the search wander.</p>
+<p>To inspect any output other than your targets, run the fitted model forward with <code>fit.project(n_runs=50)</code>, or re-run chosen trials with <a href="https://docs.starsim.org/api/run.html#starsim.run.parallel" title="0"><code>ss.parallel(fit.sim, pars=[...])</code></a>; both return a MultiSim whose results have one row per run. <code>fit.pars</code> holds the best values, which is all you need to commit to source control.</p>
 </section>
 <section id="how-to-run-a-first-calibration" class="level2">
 <h2 class="anchored" data-anchor-id="how-to-run-a-first-calibration">How to run a first calibration</h2>
 <p>Start deliberately small. A handful of trials on a small population tells you whether the plumbing works — that the data is read, the parameters move, and the mismatch responds. Only then scale up trials and population.</p>
-<div id="69c2e3fc" class="cell" data-execution_count="1">
+<div id="9e243386" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> hpvsim <span class="im">as</span> hpv</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Two rounds of an HPV prevalence survey (illustrative values)</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> pd.DataFrame({<span class="st">'all_hpv.prevalence'</span>: [<span class="fl">0.12</span>, <span class="fl">0.10</span>]},</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>                    index<span class="op">=</span>pd.Index([<span class="fl">2010.0</span>, <span class="fl">2015.0</span>], name<span class="op">=</span><span class="st">'t'</span>))</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> make_sim():</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> hpv.Sim(location<span class="op">=</span><span class="st">'nigeria'</span>, genotypes<span class="op">=</span>[<span class="dv">16</span>, <span class="dv">18</span>], n_agents<span class="op">=</span><span class="dv">2000</span>,</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>                   start<span class="op">=</span><span class="dv">2000</span>, stop<span class="op">=</span><span class="dv">2016</span>, dt<span class="op">=</span><span class="fl">0.5</span>, verbose<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>calib_pars <span class="op">=</span> <span class="bu">dict</span>(</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    beta <span class="op">=</span> [<span class="fl">0.25</span>, <span class="fl">0.10</span>, <span class="fl">0.40</span>, <span class="fl">0.05</span>],</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    hpv16 <span class="op">=</span> <span class="bu">dict</span>(cin_fn<span class="op">=</span><span class="bu">dict</span>(k<span class="op">=</span>[<span class="fl">0.30</span>, <span class="fl">0.15</span>, <span class="fl">0.50</span>, <span class="fl">0.05</span>])),</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> starsim <span class="im">as</span> ss</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> hpvsim <span class="im">as</span> hpv</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Two rounds of an HPV prevalence survey (illustrative values)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> pd.<span class="fu">DataFrame</span>({<span class="st">'all_hpv.prevalence'</span>: [<span class="fl">0.12</span>, <span class="fl">0.10</span>]},</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>                    <span class="va">index</span><span class="op">=</span>pd.<span class="fu">Index</span>([<span class="fl">2010.0</span>, <span class="fl">2015.0</span>], <span class="va">name</span><span class="op">=</span><span class="st">'t'</span>))</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>pars <span class="op">=</span> <span class="bu">dict</span>(</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="va">beta</span> <span class="op">=</span> ss.<span class="fu">par</span>(<span class="fl">0.25</span>, <span class="va">bounds</span><span class="op">=</span>[<span class="fl">0.10</span>, <span class="fl">0.40</span>]),</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="va">hpv16</span> <span class="op">=</span> <span class="bu">dict</span>(<span class="va">rel_beta</span><span class="op">=</span>ss.<span class="fu">par</span>(<span class="fl">1.0</span>, <span class="va">bounds</span><span class="op">=</span>[<span class="fl">0.5</span>, <span class="fl">1.5</span>])),</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> hpv.<span class="fu">Sim</span>(<span class="va">location</span><span class="op">=</span><span class="st">'nigeria'</span>, <span class="va">genotypes</span><span class="op">=</span>[<span class="dv">16</span>, <span class="dv">18</span>], <span class="va">n_agents</span><span class="op">=</span><span class="dv">2000</span>,</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>              <span class="va">start</span><span class="op">=</span><span class="dv">2000</span>, <span class="va">stop</span><span class="op">=</span><span class="dv">2016</span>, <span class="va">dt</span><span class="op">=</span><span class="fl">0.5</span>, <span class="va">verbose</span><span class="op">=</span><span class="dv">0</span>, <span class="va">data</span><span class="op">=</span>data, <span class="va">pars</span><span class="op">=</span>pars)</span>
 <span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>calib <span class="op">=</span> hpv.Calibration(make_sim(), calib_pars, data<span class="op">=</span>data,</span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>                        total_trials<span class="op">=</span><span class="dv">6</span>, n_workers<span class="op">=</span><span class="dv">2</span>)</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>calib.calibrate()</span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'best parameters:'</span>, calib.best_pars)</span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(calib.df[[<span class="st">'mismatch'</span>, <span class="st">'beta'</span>, <span class="st">'hpv16.cin_fn.k'</span>]].head())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stderr">
-<div class="ansi-escaped-output">
-<pre><span class="ansi-green-fg">[I 2026-09-19 16:44:52,619]</span> A new study created in Journal with name: hpvsim_calibration
-</pre>
-</div>
-</div>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>fit <span class="op">=</span> sim.<span class="fu">fit</span>(<span class="va">loss</span><span class="op">=</span>hpv.calibration.gof, <span class="va">method</span><span class="op">=</span>ss.fitting.<span class="fu">method</span>(<span class="st">'optuna'</span>, <span class="va">n_trials</span><span class="op">=</span><span class="dv">6</span>, <span class="va">workers</span><span class="op">=</span><span class="dv">2</span>), <span class="va">verbose</span><span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'best parameters:'</span>, fit.pars)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(fit.trials.<span class="fu">sort_values</span>(<span class="st">'objective'</span>).<span class="fu">head</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>&lt;optuna.storages.journal._storage.JournalStorage object at 0x776a1d72fc10&gt;</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<div class="ansi-escaped-output">
-<pre><span class="ansi-green-fg">[I 2026-09-19 16:44:53,308]</span> Trial 0 finished with value: 1.1170912322898707 and parameters: {'beta': 0.1, 'hpv16.cin_fn.k': 0.35}. Best is trial 0 with value: 1.1170912322898707.
-
-<span class="ansi-green-fg">[I 2026-09-19 16:44:53,327]</span> Trial 1 finished with value: 1.1170912322898707 and parameters: {'beta': 0.1, 'hpv16.cin_fn.k': 0.35}. Best is trial 0 with value: 1.1170912322898707.
-
-<span class="ansi-green-fg">[I 2026-09-19 16:44:53,833]</span> Trial 2 finished with value: 1.02317247291406 and parameters: {'beta': 0.2, 'hpv16.cin_fn.k': 0.4}. Best is trial 2 with value: 1.02317247291406.
-
-<span class="ansi-green-fg">[I 2026-09-19 16:44:53,852]</span> Trial 3 finished with value: 1.13137546988825 and parameters: {'beta': 0.35, 'hpv16.cin_fn.k': 0.15}. Best is trial 2 with value: 1.02317247291406.
-
-<span class="ansi-green-fg">[I 2026-09-19 16:44:54,511]</span> Trial 4 finished with value: 1.0911397735277812 and parameters: {'beta': 0.2, 'hpv16.cin_fn.k': 0.35}. Best is trial 2 with value: 1.02317247291406.
-
-<span class="ansi-green-fg">[I 2026-09-19 16:44:54,516]</span> Trial 5 finished with value: 1.0768554893632731 and parameters: {'beta': 0.4, 'hpv16.cin_fn.k': 0.2}. Best is trial 2 with value: 1.02317247291406.
-</pre>
+<pre><code>best parameters: sc.obj(beta=0.1440267672451339, rel_beta=0.5923385947687978)
+       beta  rel_beta  objective
+5  0.144027  0.592339   0.112955
+2  0.230798  0.525926   0.164060
+3  0.100034  0.802333   0.223511
+1  0.225107  1.220324   0.431274
+4  0.264899  0.935322   0.503304</code></pre>
 </div>
 </div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Making results structure...
-Processed 6 trials; 0 failed
-Best pars: {'beta': 0.2, 'hpv16.cin_fn.k': 0.4}
-best parameters: {'beta': 0.2, 'hpv16.cin_fn.k': 0.4}
-   mismatch  beta  hpv16.cin_fn.k
-2  1.023172   0.2            0.40
-5  1.076855   0.4            0.20
-4  1.091140   0.2            0.35
-0  1.117091   0.1            0.35
-1  1.117091   0.1            0.35</code></pre>
-</div>
-</div>
-<div id="79802c33" class="cell" data-execution_count="2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> hpv.plot_calibration(calib, top_n<span class="op">=</span><span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="977cea67" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> hpv.<span class="fu">plot_calibration</span>(fit, <span class="va">top_n</span><span class="op">=</span><span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -699,9 +675,9 @@ best parameters: {'beta': 0.2, 'hpv16.cin_fn.k': 0.4}
 <h2 class="anchored" data-anchor-id="see-also">See also</h2>
 <ul>
 <li><a href="../tutorials/tut_calibration.html">T7 - Calibration</a></li>
-<li><a href="../user-guide/parameters.html">Parameters</a> for the scoping rules <code>calib_pars</code> uses</li>
+<li><a href="../user-guide/parameters.html">Parameters</a> for the scoping rules the parameters use</li>
 <li><a href="../user-guide/results.html">Results and analyzers</a> for the result names available as targets</li>
-<li><a href="../api/calibration.html"><span><code>hpv.Calibration</code></span> API reference</a></li>
+<li><a href="../api/calibration.html"><span><code>hpv.calibration</code></span> API reference</a></li>
 </ul>
 
 
@@ -712,15 +688,50 @@ best parameters: {'beta': 0.2, 'hpv16.cin_fn.k': 0.4}
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
-      const a = window.document.createElement('a');
-      a.classList.add('top-right');
-      a.classList.add('quarto-color-scheme-toggle');
-      a.href = "";
-      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
       const i = window.document.createElement("i");
       i.classList.add('bi');
-      a.appendChild(i);
-      window.document.body.appendChild(a);
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
     }
     setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
@@ -795,11 +806,34 @@ best parameters: {'beta': 0.2, 'hpv16.cin_fn.k': 0.4}
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
         var filterRegex = new RegExp('/' + window.location.host + '/');
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var opensNewContext = (link) => {
+        var target = (link.getAttribute("target") || "").toLowerCase();
+        return target !== "" && !["_self", "_parent", "_top"].includes(target);
+      }
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -808,8 +842,72 @@ best parameters: {'beta': 0.2, 'hpv16.cin_fn.k': 0.4}
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+        if (opensNewContext(link)) {
+          describeNewWindow(link);
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -823,6 +921,7 @@ best parameters: {'beta': 0.2, 'hpv16.cin_fn.k': 0.4}
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -985,44 +1084,54 @@ best parameters: {'beta': 0.2, 'hpv16.cin_fn.k': 0.4}
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1121,7 +1230,10 @@ best parameters: {'beta': 0.2, 'hpv16.cin_fn.k': 0.4}
     }
   });
   </script>
-<nav class="page-navigation">
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
       <a href="../user-guide/results.html" class="pagination-link" aria-label="Results and analyzers">
         <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Results and analyzers</span>
@@ -1140,7 +1252,7 @@ best parameters: {'beta': 0.2, 'hpv16.cin_fn.k': 0.4}
       &nbsp;
     </div>   
     <div class="nav-footer-center">
-<p>Docs built for HPVsim v3.2.0 (2026-09-19).<br>© 2020–2026, Gates Foundation. All rights reserved. <a href="https://www.gatesfoundation.org/Privacy-and-Cookies-Notice">Privacy and Cookies Notice</a> | <a href="https://www.gatesfoundation.org/Terms-of-Use">Terms of Use</a></p>
+<p>Docs built for HPVsim v3.4.0 (2026-12-10).<br>© 2020–2026, Gates Foundation. All rights reserved. <a href="https://www.gatesfoundation.org/Privacy-and-Cookies-Notice">Privacy and Cookies Notice</a> | <a href="https://www.gatesfoundation.org/Terms-of-Use">Terms of Use</a></p>
 <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/starsimhub/hpvsim/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
       <ul class="footer-items list-unstyled">

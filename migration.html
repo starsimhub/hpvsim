@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.12.99">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -76,18 +76,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href=".//assets/favicon.ico" rel="icon">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-bb62276ab45c84d9efd712f51ff97b5a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-5a1953863e1f72ef3b996ef827f01ca7.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-bb62276ab45c84d9efd712f51ff97b5a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-e245705f882940e90beafad8d6c9ed53.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-def3cfbc858f0fdcd1fbfcb24e629d84.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-e245705f882940e90beafad8d6c9ed53.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-5f934333b9cb001fe9db7f716924a364.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-cb249ba130f789a842292e0ffd9447c3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-5f934333b9cb001fe9db7f716924a364.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-931db318d2d7f010e52070e60a6e1fdb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-fa1fa8826b07bf04cb58c0e84da2bd7e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-931db318d2d7f010e52070e60a6e1fdb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -119,7 +120,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link rel="stylesheet" href="assets/styles.css">
 </head>
 
-<body class="nav-sidebar floating nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -142,6 +143,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       for (let i=0; i < toggles.length; i++) {
         const toggle = toggles[i];
         if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
           if (alternate) {
             toggle.classList.add("alternate");
           } else {
@@ -171,13 +173,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       manageTransitions('#quarto-margin-sidebar .nav-link', true);
       // Switch the toggles
       setColorSchemeToggle(alternate)
-      // Hack to workaround the fact that safari doesn't
-      // properly recolor the scrollbar when toggling (#1455)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
       if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
         manageTransitions("body", false);
-        window.scrollTo(0, 1);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
         setTimeout(() => {
-          window.scrollTo(0, 0);
+          window.scrollTo(0, scrollY);
           manageTransitions("body", true);
         }, 40);
       }
@@ -271,6 +279,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       // Read the current dark / light value
       let toAlternate = !hasAlternateSentinel();
       toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
       setStyleSentinel(toAlternate);
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
@@ -285,7 +294,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a href="./index.html" class="navbar-brand navbar-brand-logo">
@@ -293,8 +302,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <img src="./assets/starsim-logo.png" alt="" class="navbar-logo dark-content">
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -337,17 +345,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a href="https://github.com/starsimhub/hpvsim" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-github"></i></a>
     <a href="mailto:info@hpvsim.org" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-envelope-at-fill"></i></a>
     <a href="https://hpvsim.org" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-globe"></i></a>
-  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
-  <nav class="quarto-secondary-nav">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
     <div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./migration.html"><strong>Migrating from v2</strong></a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./migration.html"><strong>Migrating from v2</strong></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
   </nav>
@@ -355,7 +364,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
     <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
         <li class="sidebar-item">
@@ -384,13 +393,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
- <span class="menu-text"><strong>Tutorials</strong></span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label"><strong>Tutorials</strong></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./tutorials/tut_intro.html" class="sidebar-item-text sidebar-link">
@@ -450,12 +456,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="./user-guide/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><strong>User guide</strong></span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+ <span class="menu-text" id="quarto-sidebar-section-2-label"><strong>User guide</strong></span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="Toggle section: <strong>User guide</strong>">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
       </div>
-      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./user-guide/natural-history.html" class="sidebar-item-text sidebar-link">
@@ -530,7 +536,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="3">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active" data-toc-expanded="3">
     <h2 id="toc-title">On this page</h2>
    
   <ul>
@@ -552,7 +558,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="toc-actions"><ul><li><a href="https://github.com/starsimhub/hpvsim/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content" id="quarto-document-content" tabindex="-1">
 
 
 <header id="title-block-header" class="quarto-title-block default">
@@ -576,6 +582,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <p>HPVsim v3 is rebuilt on <a href="https://docs.starsim.org">Starsim</a>. The disease model, sexual network, demographics, interventions, and analyzers are now Starsim modules, and <a href="./api/sim.html#hpvsim.sim.Sim" title="0"><code>hpv.Sim</code></a> is a thin wrapper around <a href="https://docs.starsim.org/api/sim.html#starsim.sim.Sim" title="0"><code>starsim.Sim</code></a>. The science is the same — the same natural-history model, genotypes, and interventions — but the way you set up and run a model has changed, so most v2 scripts will need some edits before they run on v3.</p>
 <p>This guide walks through those changes one task at a time, with before-and-after code you can copy. It is written for people migrating their own scripts, and is also laid out so an AI coding assistant can work through it change by change.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>HPVsim 3.4 runs on Starsim 4. This guide is for scripts written for v2, and where HPVsim 3.4 differs from earlier v3 versions it shows the 3.4 way. The main changes from 3.3: interventions are Starsim’s deliveries of HPVsim’s products (<a href="https://docs.starsim.org/api/interventions.html#starsim.interventions.vaccinate" title="0"><code>ss.vaccinate</code></a>, <a href="https://docs.starsim.org/api/interventions.html#starsim.interventions.screen" title="0"><code>ss.screen</code></a>, <a href="https://docs.starsim.org/api/interventions.html#starsim.interventions.treat" title="0"><code>ss.treat</code></a>), calibration is <code>sim.fit()</code>, results are named after their states (<code>infected</code>, not <code>n_infected</code>), and a MultiSim’s results have the runs as their first axis. See <a href="./whats-new.html">What’s new</a> and Starsim’s <a href="https://docs.starsim.org/migration/v3_v4.html">guide to version 4</a>.</p>
+</div>
+</div>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -599,23 +618,18 @@ Important
 <p>The single most common breaking change: <strong>v2 passed a parameter dict as the first positional argument; v3’s first positional argument is <code>location</code>.</strong></p>
 <p><strong>Before (v2):</strong></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># breaks in v3 (the dict would be interpreted as `location`)</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>pars <span class="op">=</span> <span class="bu">dict</span>(n_agents<span class="op">=</span><span class="fl">10e3</span>, genotypes<span class="op">=</span>[<span class="dv">16</span>, <span class="dv">18</span>, <span class="st">'hr'</span>], start<span class="op">=</span><span class="dv">1980</span>, end<span class="op">=</span><span class="dv">2030</span>)</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> hpv.Sim(pars)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>pars <span class="op">=</span> <span class="bu">dict</span>(<span class="va">n_agents</span><span class="op">=</span><span class="fl">10e3</span>, <span class="va">genotypes</span><span class="op">=</span>[<span class="dv">16</span>, <span class="dv">18</span>, <span class="st">'hr'</span>], <span class="va">start</span><span class="op">=</span><span class="dv">1980</span>, <span class="va">end</span><span class="op">=</span><span class="dv">2030</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> hpv.<span class="fu">Sim</span>(pars)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>After (v3)</strong> — pass parameters as keyword arguments:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> hpv.Sim(n_agents<span class="op">=</span><span class="dv">10_000</span>, genotypes<span class="op">=</span>[<span class="dv">16</span>, <span class="dv">18</span>, <span class="st">'hi5'</span>, <span class="st">'ohr'</span>],</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>              start<span class="op">=</span><span class="dv">1980</span>, stop<span class="op">=</span><span class="dv">2030</span>)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> hpv.<span class="fu">Sim</span>(<span class="va">n_agents</span><span class="op">=</span><span class="dv">10_000</span>, <span class="va">genotypes</span><span class="op">=</span>[<span class="dv">16</span>, <span class="dv">18</span>, <span class="st">'hi5'</span>, <span class="st">'ohr'</span>],</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>              <span class="va">start</span><span class="op">=</span><span class="dv">1980</span>, <span class="va">stop</span><span class="op">=</span><span class="dv">2030</span>)</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># or, if you keep your parameters in a dict, unpack it with **</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>pars <span class="op">=</span> <span class="bu">dict</span>(n_agents<span class="op">=</span><span class="dv">10_000</span>, genotypes<span class="op">=</span>[<span class="dv">16</span>, <span class="dv">18</span>, <span class="st">'hi5'</span>, <span class="st">'ohr'</span>],</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>            start<span class="op">=</span><span class="dv">1980</span>, stop<span class="op">=</span><span class="dv">2030</span>)</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> hpv.Sim(<span class="op">**</span>pars)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>pars <span class="op">=</span> <span class="bu">dict</span>(<span class="va">n_agents</span><span class="op">=</span><span class="dv">10_000</span>, <span class="va">genotypes</span><span class="op">=</span>[<span class="dv">16</span>, <span class="dv">18</span>, <span class="st">'hi5'</span>, <span class="st">'ohr'</span>],</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>            <span class="va">start</span><span class="op">=</span><span class="dv">1980</span>, <span class="va">stop</span><span class="op">=</span><span class="dv">2030</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> hpv.<span class="fu">Sim</span>(<span class="op">**</span>pars)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Note the other changes in that example:</p>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
 <thead>
 <tr class="header">
 <th>v2</th>
@@ -635,8 +649,8 @@ Important
 <td>The pooled <code>'hr'</code> shorthand is gone. Valid names are <code>hpv16</code>, <code>hpv18</code>, <code>hi5</code>, <code>ohr</code> (integers <code>16</code>/<code>18</code> are accepted and normalized).</td>
 </tr>
 <tr class="odd">
-<td><code>hpv.Sim(pars)</code></td>
-<td><code>hpv.Sim(**pars)</code></td>
+<td><a href="./api/sim.html#hpvsim.sim.Sim" title="0"><code>hpv.Sim(pars)</code></a></td>
+<td><a href="./api/sim.html#hpvsim.sim.Sim" title="0"><code>hpv.Sim(**pars)</code></a></td>
 <td><code>pars</code> is no longer positional.</td>
 </tr>
 </tbody>
@@ -646,28 +660,27 @@ Important
 <section id="genotype-parameters" class="level2">
 <h2 class="anchored" data-anchor-id="genotype-parameters">Genotype parameters</h2>
 <p>Per-genotype overrides move from nested parameter dicts to the <code>genotype_pars</code> argument, keyed by genotype name:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> hpv.Sim(</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    genotypes<span class="op">=</span>[<span class="dv">16</span>, <span class="dv">18</span>],</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    genotype_pars<span class="op">=</span>{<span class="st">'hpv16'</span>: {<span class="st">'sero_prob'</span>: <span class="fl">0.8</span>}},</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> hpv.<span class="fu">Sim</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">genotypes</span><span class="op">=</span>[<span class="dv">16</span>, <span class="dv">18</span>],</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">genotype_pars</span><span class="op">=</span>{<span class="st">'hpv16'</span>: {<span class="st">'sero_prob'</span>: <span class="fl">0.8</span>}},</span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Three things about <code>genotype_pars</code> overrides bite hard when porting a calibration:</p>
-<p><strong>Durations must carry time units.</strong> Duration parameters (<code>dur_precin</code>, <code>dur_cin</code>, <code>dur_cancer</code>, <code>dur_inf_male</code>) are <code>starsim</code> distributions whose parameters carry explicit time units (<code>ss.years</code>). v2 stored them as <code>{'dist': 'lognormal', 'par1': 3, 'par2': 9}</code>; the v3 equivalent is</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>genotype_pars<span class="op">=</span>{<span class="st">'hpv16'</span>: {<span class="st">'dur_precin'</span>: ss.lognorm_ex(mean<span class="op">=</span>ss.years(<span class="dv">3</span>), std<span class="op">=</span>ss.years(<span class="dv">9</span>))}}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>If you pass a <em>unit-less</em> distribution — <code>ss.lognorm_ex(mean=3, std=9)</code> — the value is interpreted in timesteps rather than years, so at <code>dt=0.25</code> the infectious period is ~4× too short and <strong>the epidemic silently collapses to near-zero prevalence with no error</strong>. Always wrap duration means/stds in <code>ss.years(...)</code>.</p>
-<p><strong><code>beta</code> is a scalar, expanded via <code>rel_beta</code>/<code>transf2m</code>/<code>transm2f</code>.</strong> The per-genotype transmission <code>beta</code> is a plain scalar; <a href="./api/hpv.html#hpvsim.hpv.HPV.validate_beta" title="0"><code>HPV.validate_beta()</code></a> expands it into the per-network <code>[female→male, male→female]</code> pair from <code>rel_beta</code>/<code>transf2m</code>/<code>transm2f</code> every time it’s called, so overriding any of these via <code>genotype_pars</code> (or <code>pars=</code>) takes effect immediately. Pass an explicit <code>beta={'sexualnetwork': [f2m, m2f]}</code> dict instead to bypass the expansion and fully hand-specify the pair.</p>
-<p><strong>Shape functions merge partial overrides.</strong> <code>cin_fn</code> / <code>cancer_fn</code> are <a href="https://docs.starsim.org/api/parameters.html#starsim.parameters.Pars" title="0"><code>ss.Pars</code></a> (not plain dicts) carrying shape params (<code>form</code>, <code>k</code>, <code>x_infl</code>, <code>ttc</code>). A partial override, e.g.&nbsp;<code>{'k': 0.5}</code>, merges into the existing sibling keys rather than replacing the whole dict.</p>
+<p><strong>Durations must carry time units.</strong> Duration parameters (<code>dur_precin</code>, <code>dur_cin</code>, <code>dur_cancer</code>, <code>dur_inf_male</code>) are <code>starsim</code> distributions whose parameters carry explicit time units (<a href="https://docs.starsim.org/api/internals.time.html#starsim.internals.time.years" title="0"><code>ss.years</code></a>). v2 stored them as <code>{'dist': 'lognormal', 'par1': 3, 'par2': 9}</code>; the v3 equivalent is</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>genotype_pars<span class="op">=</span>{<span class="st">'hpv16'</span>: {<span class="st">'dur_precin'</span>: ss.<span class="fu">lognormal</span>(<span class="va">mean</span><span class="op">=</span>ss.<span class="fu">years</span>(<span class="dv">3</span>), <span class="va">std</span><span class="op">=</span>ss.<span class="fu">years</span>(<span class="dv">9</span>))}}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>If you pass a <em>unit-less</em> distribution — <a href="https://docs.starsim.org/api/distributions.html#starsim.distributions.lognormal" title="0"><code>ss.lognormal(mean=3, std=9)</code></a> — the value is interpreted in timesteps rather than years, so at <code>dt=0.25</code> the infectious period is ~4× too short and <strong>the epidemic silently collapses to near-zero prevalence with no error</strong>. Always wrap duration means/stds in <a href="https://docs.starsim.org/api/internals.time.html#starsim.internals.time.years" title="0"><code>ss.years(...)</code></a>.</p>
+<p><strong><code>beta</code> is a scalar, expanded via <code>rel_beta</code>/<code>transf2m</code>/<code>transm2f</code>.</strong> The per-genotype transmission <code>beta</code> is a plain scalar; <a href="./api/hpv.html#hpvsim.hpv.HPV.route_betas" title="0"><code>HPV.route_betas()</code></a> expands it into the per-network <code>[female→male, male→female]</code> pair from <code>rel_beta</code>/<code>transf2m</code>/<code>transm2f</code> every time it’s called, so overriding any of these via <code>genotype_pars</code> (or <code>pars=</code>) takes effect immediately. Pass an explicit <code>beta={'sexualnetwork': [f2m, m2f]}</code> dict instead to bypass the expansion and fully hand-specify the pair.</p>
+<p><strong>Shape functions merge partial overrides.</strong> <code>cin_fn</code> / <code>cancer_fn</code> are <code>ss.parameters.Pars</code> (not plain dicts) carrying shape params (<code>form</code>, <code>k</code>, <code>x_infl</code>, <code>ttc</code>). A partial override, e.g.&nbsp;<code>{'k': 0.5}</code>, merges into the existing sibling keys rather than replacing the whole dict.</p>
 </section>
 <section id="sexual-network" class="level2">
 <h2 class="anchored" data-anchor-id="sexual-network">Sexual network</h2>
-<p>v2’s sexual-behavior parameters — <code>layer_probs</code>, <code>m_partners</code>/<code>f_partners</code>, <code>debut</code>, <code>mixing</code>, and the cross-layer probabilities — were passed on the sim. In v3 they belong to the network module. Build it from a location’s defaults (with overrides) and pass it via <code>networks=</code>:</p>
+<p>v2’s sexual-behavior parameters — <code>layer_probs</code>, <code>m_partners</code>/<code>f_partners</code>, <code>debut</code>, <code>mixing</code>, and the cross-layer probabilities — were passed on the sim. In v3 they belong to the network module. Give your values with <code>nw_pars=</code> (over the defaults), or build the network yourself and pass it via <code>networks=</code>:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> hpvsim <span class="im">as</span> hpv</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> hpvsim.data <span class="im">import</span> country</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>net <span class="op">=</span> hpv.SexualNetwork(<span class="op">**</span>country._network_pars(<span class="st">'india'</span>, pars<span class="op">=</span>{...}))</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> hpv.Sim(location<span class="op">=</span><span class="st">'india'</span>, genotypes<span class="op">=</span>[<span class="dv">16</span>, <span class="dv">18</span>], networks<span class="op">=</span>[net])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> hpv.<span class="fu">Sim</span>(<span class="va">location</span><span class="op">=</span><span class="st">'india'</span>, <span class="va">genotypes</span><span class="op">=</span>[<span class="dv">16</span>, <span class="dv">18</span>], <span class="va">nw_pars</span><span class="op">=</span>{...})</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> hpv.<span class="fu">Sim</span>(<span class="va">location</span><span class="op">=</span><span class="st">'india'</span>, <span class="va">genotypes</span><span class="op">=</span>[<span class="dv">16</span>, <span class="dv">18</span>], <span class="va">networks</span><span class="op">=</span>[hpv.<span class="fu">SexualNetwork</span>(...)]) <span class="co"># The same</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Watch these differences:</p>
 <ul>
-<li><strong>Participation rates are ANNUAL and must carry that convention.</strong> In v3 the network treats <code>layer_probs</code> <em>and</em> the cross-layer probabilities as annual and converts them to per-timestep internally (<code>ss.prob(...).to_prob(dt)</code>, i.e. <code>1-(1-p)^dt</code>). <strong>This is the single biggest source of a silently-collapsing epidemic when porting a v2.2.x calibration.</strong> v2.2.x (before the dt-fix, hpvsim issue #13 / commit <code>2091467f</code>) applied these rates <em>per timestep as-is</em>, so at <code>dt=0.25</code> it formed ~4× more partnerships/year than the nominal value. If your calibrated <code>layer_probs</code>/<code>cross_layer</code> values came from v2.2.x, they are effectively <em>per-timestep</em> numbers — pass them through <code>1-(1-p)^(1/dt)</code> to annualize before handing them to v3, or the network will be ~<code>dt</code>× too sparse, drop below R=1, and HPV will die out with no error. (A quick check: v3 results are <strong>dt-invariant</strong> by construction — if your ported results shift when you change <code>dt</code>, you have an unconverted per-timestep rate.)</li>
+<li><strong>Participation rates are ANNUAL and must carry that convention.</strong> In v3 the network treats <code>layer_probs</code> <em>and</em> the cross-layer probabilities as annual and converts them to per-timestep internally (<a href="https://docs.starsim.org/api/internals.time.html#starsim.internals.time.prob" title="0"><code>ss.prob(...).to_prob(dt)</code></a>, i.e. <code>1-(1-p)^dt</code>). <strong>This is the single biggest source of a silently-collapsing epidemic when porting a v2.2.x calibration.</strong> v2.2.x (before the dt-fix, hpvsim issue #13 / commit <code>2091467f</code>) applied these rates <em>per timestep as-is</em>, so at <code>dt=0.25</code> it formed ~4× more partnerships/year than the nominal value. If your calibrated <code>layer_probs</code>/<code>cross_layer</code> values came from v2.2.x, they are effectively <em>per-timestep</em> numbers — pass them through <code>1-(1-p)^(1/dt)</code> to annualize before handing them to v3, or the network will be ~<code>dt</code>× too sparse, drop below R=1, and HPV will die out with no error. (A quick check: v3 results are <strong>dt-invariant</strong> by construction — if your ported results shift when you change <code>dt</code>, you have an unconverted per-timestep rate.)</li>
 <li><strong>Behavior/degree metrics move to the edge table.</strong> The per-agent partner arrays (<code>people.n_rships</code>, <code>people.current_partners</code>, <code>people.contacts</code>) are gone. Reconstruct from <code>net</code>:
 <ul>
 <li><em>Age at first sex</em> → <code>net.debut</code> (an agent is sexually active where <code>people.age &gt;= net.debut</code>; there is no <code>n_rships &gt; 0</code> flag).</li>
@@ -691,56 +704,57 @@ Important
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>sim.results[<span class="st">'cancers'</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>After (v3):</strong></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># per genotype</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>sim.results.hpv16.cum_infections</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>sim.results.hpv16.infection.cum</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>sim.results.hpv16.new_cancers</span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co"># aggregate across all genotypes</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>sim.results.all_hpv.cum_infections</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>sim.results.all_hpv.infection.cum</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Plotting is unchanged in spirit:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>sim.plot()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>There is no longer a <code>sim.short_summary</code> attribute. A few other renames: <code>sim.initialize()</code> → <code>sim.init()</code>; <code>sim.yearvec[sim.t]</code> → <code>sim.t.now('year')</code>; <code>datafile=</code> is not a <a href="./api/sim.html#hpvsim.sim.Sim" title="0"><code>hpv.Sim</code></a> argument (calibration targets go to <a href="./api/calibration.html#hpvsim.calibration.Calibration" title="0"><code>hpv.Calibration</code></a>).</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>sim.<span class="fu">plot</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>There is no longer a <code>sim.short_summary</code> attribute. A few other renames: <code>sim.initialize()</code> → <code>sim.init()</code>; <code>sim.yearvec[sim.t]</code> → <code>sim.t.now('year')</code>; <code>datafile=</code> is not a <a href="./api/sim.html#hpvsim.sim.Sim" title="0"><code>hpv.Sim</code></a> argument (calibration targets go to <a href="./api/sim.html#hpvsim.sim.Sim" title="0"><code>hpv.Sim(data=...)</code></a>).</p>
 </section>
 <section id="saving-and-loading" class="level2">
 <h2 class="anchored" data-anchor-id="saving-and-loading">Saving and loading</h2>
 <p>The top-level <code>hpv.save</code> / <code>hpv.load</code> convenience functions are gone. Use the sim’s own <code>save</code> method and Starsim’s <code>load</code>:</p>
 <p><strong>Before (v2):</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>hpv.save(<span class="st">'mysim.sim'</span>, sim)</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> hpv.load(<span class="st">'mysim.sim'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>hpv.<span class="fu">save</span>(<span class="st">'mysim.sim'</span>, sim)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> hpv.<span class="fu">load</span>(<span class="st">'mysim.sim'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>After (v3):</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>sim.save(<span class="st">'mysim.sim'</span>)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>sim.<span class="fu">save</span>(<span class="st">'mysim.sim'</span>)</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> starsim <span class="im">as</span> ss</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> ss.load(<span class="st">'mysim.sim'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> ss.<span class="fu">load</span>(<span class="st">'mysim.sim'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>sim.save()</code> shrinks the sim (freeing RNG and back-references) before writing; the saved sim reloads ready to inspect. <code>sciris</code> also round-trips a sim directly (<a href="https://docs.sciris.org/api/sc_fileio.html#sciris.sc_fileio.save" title="0"><code>sc.save</code></a> / <a href="https://docs.sciris.org/api/sc_fileio.html#sciris.sc_fileio.load" title="0"><code>sc.load</code></a>).</p>
 </section>
 <section id="running-many-sims" class="level2">
 <h2 class="anchored" data-anchor-id="running-many-sims">Running many sims</h2>
 <p>There is no <code>hpv.MultiSim</code>; use Starsim’s <code>MultiSim</code> with an <a href="./api/sim.html#hpvsim.sim.Sim" title="0"><code>hpv.Sim</code></a>:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> starsim <span class="im">as</span> ss</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>msim <span class="op">=</span> ss.MultiSim(hpv.Sim(genotypes<span class="op">=</span>[<span class="dv">16</span>, <span class="dv">18</span>]), n_runs<span class="op">=</span><span class="dv">10</span>).run()</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>msim.median()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>msim <span class="op">=</span> ss.<span class="fu">MultiSim</span>(hpv.<span class="fu">Sim</span>(<span class="va">genotypes</span><span class="op">=</span>[<span class="dv">16</span>, <span class="dv">18</span>]), <span class="va">n_runs</span><span class="op">=</span><span class="dv">10</span>).<span class="fu">run</span>()</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>msim.results.all_hpv.infection.cum.<span class="fu">median</span>() <span class="co"># The results have the runs as their first axis</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="interventions-and-analyzers" class="level2">
 <h2 class="anchored" data-anchor-id="interventions-and-analyzers">Interventions and analyzers</h2>
-<p>Interventions and analyzers are passed to the sim as before, via the <code>interventions=</code> and <code>analyzers=</code> arguments, but they are now Starsim modules. Vaccination, screening, and test-and-treat cascades are configured through HPVsim’s intervention classes; age-stratified results use <code>hpv.AgeResults</code>, and the aggregate <a href="./api/cross_genotype.html#hpvsim.cross_genotype.HPVTotal" title="0"><code>hpv.HPVTotal</code></a> analyzer is added automatically. See the <a href="./tutorials/tut_interventions.html">interventions</a> and <a href="./tutorials/tut_analyzers.html">analyzers</a> tutorials for the full v3 API. The practical changes that break most v2 cascade code:</p>
+<p>Interventions and analyzers are passed to the sim as before, via the <code>interventions=</code> and <code>analyzers=</code> arguments, but they are now Starsim modules. Vaccination, screening, triage, and treatment are Starsim’s deliveries (<a href="https://docs.starsim.org/api/interventions.html#starsim.interventions.vaccinate" title="0"><code>ss.vaccinate</code></a>, <a href="https://docs.starsim.org/api/interventions.html#starsim.interventions.screen" title="0"><code>ss.screen</code></a>, <a href="https://docs.starsim.org/api/interventions.html#starsim.interventions.treat" title="0"><code>ss.treat</code></a>) of HPVsim’s products; age-stratified results use <a href="./api/analyzers.html#hpvsim.analyzers.by_age" title="0"><code>hpv.by_age</code></a>, and the aggregate <a href="./api/cross_genotype.html#hpvsim.cross_genotype.HPVTotal" title="0"><code>hpv.HPVTotal</code></a> analyzer is added automatically. See the <a href="./tutorials/tut_interventions.html">interventions</a> and <a href="./tutorials/tut_analyzers.html">analyzers</a> tutorials for the full API. The practical changes that break most v2 cascade code:</p>
 <ul>
-<li><strong>Look-ups by name, not label.</strong> <code>sim.interventions</code> and <code>sim.analyzers</code> are keyed by each module’s <code>name</code> (which defaults to the class name), not by <code>label</code>. Give an explicit <code>name=</code> to anything you cross-reference. There is <strong>no <code>sim.get_intervention()</code> / <code>sim.get_analyzer()</code></strong> — use <code>sim.interventions[name]</code> / <code>sim.analyzers[name]</code>. Iterating the collection yields <em>keys</em>, not modules (<code>for a in sim.analyzers</code> → strings), so an <a href="https://docs.python.org/3/builtins/functions.html#isinstance" title="1"><code>isinstance</code></a> filter over it is silently always-false; index by name instead.</li>
-<li><strong><a href="./api/sim.html#hpvsim.sim.Sim" title="0"><code>hpv.Sim</code></a> deep-copies interventions/analyzers at construction.</strong> The objects you pass in are never populated by the run — always read results back from <code>sim.interventions[name]</code> / <code>sim.analyzers[name]</code> <em>after</em> <code>sim.run()</code>, not from the references you constructed. (A common cause of “my analyzer collected nothing.”)</li>
-<li><strong>Products are modules and need unique names.</strong> Diagnostics, treatments, vaccines (<a href="./api/products.html#hpvsim.products.dx" title="0"><code>hpv.dx</code></a>, <a href="./api/products.html#hpvsim.products.tx" title="0"><code>hpv.tx</code></a>, <a href="./api/products.html#hpvsim.products.vx" title="0"><code>hpv.vx</code></a>) are all People modules. Two products sharing a name — or a treatment whose <code>name</code> equals its <code>product</code> name — raise <code>Module &lt;x&gt; already added</code>. Use distinct names (e.g.&nbsp;<code>product='ablation'</code> with <code>name='ablation_rx'</code>). A <code>df</code>-built <a href="./api/products.html#hpvsim.products.dx" title="0"><code>hpv.dx</code></a>/<a href="./api/products.html#hpvsim.products.tx" title="0"><code>hpv.tx</code></a> starts with <code>name=None</code> and must be named before the run; its <code>hierarchy</code> is most-severe-first.</li>
-<li><strong>Renamed constructors:</strong> <code>hpv.default_dx</code>/<code>default_tx</code>/<code>default_vx</code> → <a href="./api/products.html#hpvsim.products.dx" title="0"><code>hpv.dx</code></a>/<a href="./api/products.html#hpvsim.products.tx" title="0"><code>hpv.tx</code></a>/<a href="./api/products.html#hpvsim.products.vx" title="0"><code>hpv.vx</code></a>. Vaccine efficacy that v2 set via the product’s <code>imm_init</code> is now <code>hpv.vx(sterilizing_p=...)</code>. A v2 <em>therapeutic</em> vaccine with per-state efficacy maps to a state-flipping <code>hpv.tx(df=...)</code>, not the immunity-based <a href="./api/products.html#hpvsim.products.txvx" title="0"><code>hpv.txvx</code></a>.</li>
-<li><strong><code>campaign_*</code> signatures:</strong> they no longer accept <code>annual_prob</code>, and <a href="./api/interventions.html#hpvsim.interventions.campaign_vx" title="0"><code>campaign_vx</code></a>’s default <code>sex</code> changed from female-only (v2) to both — pass <code>sex='f'</code> to reproduce v2. Eligibility callbacks must return <a href="https://docs.starsim.org/api/arrays.html#starsim.arrays.uids" title="0"><code>ss.uids</code></a> or a <code>BoolArr</code>, not a Python <a href="https://docs.python.org/3/builtins/stdtypes.html#list" title="1"><code>list</code></a>.</li>
-<li><strong>Screening/eligibility state</strong> moved off <code>people</code>: <code>sim.people.date_screened</code> is gone; read the screening module’s <code>screened</code> (BoolArr) and <code>ti_screened</code> (integer timestep, NaN = never) to rebuild “never, or &gt;N years since screened”.</li>
-<li><strong>Custom analyzers:</strong> subclass <a href="https://docs.starsim.org/api/analyzers.html#starsim.analyzers.Analyzer" title="0"><code>ss.Analyzer</code></a> (was <code>hpv.Analyzer</code>); the hooks are <code>init_pre(sim)</code> and <code>step()</code> (were <code>initialize</code>/<code>apply</code>). <a href="https://docs.starsim.org/api/modules.html#starsim.modules.Module" title="0"><code>ss.Module</code></a> <strong>reserves the attribute names</strong> <code>results</code>, <code>pars</code>, <code>t</code>, <a href="./api/sim.html#hpvsim.sim" title="0"><code>sim</code></a>, <code>dists</code> — store your own collected data under a different name. For age-at-event and dwell-time work, prefer the built-in <a href="./api/analyzers.html#hpvsim.analyzers.age_causal_infection" title="0"><code>hpv.age_causal_infection</code></a> analyzer, which is already scale-weighted and multiscale-invariant, over a hand-rolled per-agent tracker.</li>
+<li><strong>Programs are deliveries.</strong> v2’s (and v3’s) intervention classes are gone. <code>hpv.routine_vx(product='bivalent', prob=0.9, age_range=[9, 14], start_year=2020)</code> is <a href="https://docs.starsim.org/api/interventions.html#starsim.interventions.vaccinate" title="0"><code>ss.vaccinate(hpv.vx('bivalent'), who=ss.person.female &amp; (ss.person.age &gt;= 9) &amp; (ss.person.age &lt; 14), coverage=0.9, start=2020)</code></a>, and each person is vaccinated once. <code>hpv.routine_screening(product='via', prob=0.2, ...)</code> is <a href="https://docs.starsim.org/api/interventions.html#starsim.interventions.screen" title="0"><code>ss.screen(hpv.dx('via'), who=..., when=ss.schedule(every=ss.years(1), start=...), coverage=0.2)</code></a>, a round each year; a campaign is <code>when=['2022', '2023']</code>. Nothing is limited to women unless <code>who=</code> says so.</li>
+<li><strong>Cascades are wired by results, not eligibility functions.</strong> A test’s results are events: <a href="https://docs.starsim.org/api/interventions.html#starsim.interventions.screen" title="0"><code>ss.screen(hpv.dx('colposcopy'), when=screening.positive, coverage=0.9)</code></a> triages those who screened positive, on the same step, and <a href="https://docs.starsim.org/api/interventions.html#starsim.interventions.treat" title="0"><code>ss.treat(hpv.tx('ablation'), who=hpv.no_cancer, when=colpo.hsil)</code></a> treats those with a high-grade lesion, unless they have cancer. <code>max_capacity=</code> is <code>capacity=</code>, and <code>hpv.treat_delay(delay=2)</code> is <code>when=ss.on(screening.positive, delay=ss.years(2))</code>.</li>
+<li><strong>Look-ups by name, not label.</strong> <code>sim.interventions</code> and <code>sim.analyzers</code> are keyed by each module’s <code>name</code> (a delivery is named after the variable it is assigned to, other modules after their class), not by <code>label</code>. There is <strong>no <code>sim.get_intervention()</code> / <code>sim.get_analyzer()</code></strong> — use <code>sim.interventions[name]</code> / <code>sim.analyzers[name]</code>. Iterating the collection yields <em>keys</em>, not modules (<code>for a in sim.analyzers</code> → strings), so an <a href="https://docs.python.org/3/builtins/functions.html#isinstance" title="1"><code>isinstance</code></a> filter over it is silently always-false; index by name instead.</li>
+<li><strong><a href="./api/sim.html#hpvsim.sim.Sim" title="0"><code>hpv.Sim</code></a> copies interventions/analyzers at construction.</strong> The objects you pass in are never populated by the run — always read results back from <code>sim.interventions[name]</code> / <code>sim.analyzers[name]</code> <em>after</em> <code>sim.run()</code>, not from the references you constructed. (A common cause of “my analyzer collected nothing.”)</li>
+<li><strong>Products are modules.</strong> Diagnostics, treatments, and vaccines (<a href="./api/products.html#hpvsim.products.dx" title="0"><code>hpv.dx</code></a>, <a href="./api/products.html#hpvsim.products.tx" title="0"><code>hpv.tx</code></a>, <a href="./api/products.html#hpvsim.products.vx" title="0"><code>hpv.vx</code></a>) are named after the product they look up (<code>'via'</code>), and a product is renamed <code>&lt;name&gt;_product</code> if a delivery has the same name. A test’s results are its product’s, most severe first, and a treatment’s are <code>cured</code>, <code>failed</code>, and <code>unneeded</code>.</li>
+<li><strong>Renamed constructors:</strong> <code>hpv.default_dx</code>/<code>default_tx</code>/<code>default_vx</code> → <a href="./api/products.html#hpvsim.products.dx" title="0"><code>hpv.dx</code></a>/<a href="./api/products.html#hpvsim.products.tx" title="0"><code>hpv.tx</code></a>/<a href="./api/products.html#hpvsim.products.vx" title="0"><code>hpv.vx</code></a>. Vaccine efficacy that v2 set via the product’s <code>imm_init</code> is now <a href="./api/products.html#hpvsim.products.vx" title="0"><code>hpv.vx(sterilizing_p=...)</code></a>. A v2 <em>therapeutic</em> vaccine with per-state efficacy maps to a state-flipping <a href="./api/products.html#hpvsim.products.tx" title="0"><code>hpv.tx(df=...)</code></a>, not the immunity-based <a href="./api/products.html#hpvsim.products.txvx" title="0"><code>hpv.txvx</code></a>.</li>
+<li><strong>Screening history</strong> moved off <code>people</code>: <code>sim.people.date_screened</code> is gone. A delivery remembers whether (<code>screening.ever</code>), how often (<code>.n_times</code>), and how long ago (<code>.since</code>, in years) it reached each person, as conditions, e.g.&nbsp;<code>who=women &amp; (screening.since &gt; 5)</code> for “never, or more than 5 years since screened”.</li>
+<li><strong>Custom analyzers:</strong> subclass <a href="https://docs.starsim.org/api/analyzers.html#starsim.analyzers.Analyzer" title="0"><code>ss.Analyzer</code></a> (was <code>hpv.Analyzer</code>); the hooks are <code>init_pre(sim)</code> and <code>step()</code> (were <code>initialize</code>/<code>apply</code>). <a href="https://docs.starsim.org/api/internals.modules.html#starsim.internals.modules.Module" title="0"><code>ss.Module</code></a> <strong>reserves the attribute names</strong> <code>results</code>, <code>pars</code>, <code>t</code>, <a href="./api/sim.html#hpvsim.sim" title="0"><code>sim</code></a>, <code>dists</code> — store your own collected data under a different name. For age-at-event and dwell-time work, prefer the built-in <a href="./api/analyzers.html#hpvsim.analyzers.age_causal_infection" title="0"><code>hpv.age_causal_infection</code></a> analyzer, which is already scale-weighted and multiscale-invariant, over a hand-rolled per-agent tracker.</li>
 </ul>
 </section>
 <section id="hivhpv-co-infection" class="level2">
 <h2 class="anchored" data-anchor-id="hivhpv-co-infection">HIV–HPV co-infection</h2>
 <p>HIV–HPV co-infection is available via a transmission-based HIV module (built on STIsim). Adding an <code>hpv.HIV</code> disease auto-wires the <code>hpv_hiv_connector</code> (which raises HPV susceptibility/severity for HIV-positive agents by CD4 stratum) and an <code>HIVStratifiedResults</code> analyzer:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> hpv.Sim(</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    location<span class="op">=</span><span class="st">'rwanda'</span>,</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    genotypes<span class="op">=</span>[<span class="dv">16</span>, <span class="dv">18</span>, <span class="st">'hi5'</span>, <span class="st">'ohr'</span>],</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    diseases<span class="op">=</span>[hpv.HIV.from_location(<span class="st">'rwanda'</span>, beta_m2f<span class="op">=</span><span class="fl">0.0</span>, init_prev_data<span class="op">=</span><span class="fl">0.0</span>)],</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    interventions<span class="op">=</span>[hpv.hiv_incidence_import.from_location(<span class="st">'rwanda'</span>),  <span class="co"># v2-faithful</span></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>                   hpv.hiv_art.from_location(<span class="st">'rwanda'</span>)],              <span class="co"># coverage shortcut</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> hpv.<span class="fu">Sim</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">location</span><span class="op">=</span><span class="st">'rwanda'</span>,</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">genotypes</span><span class="op">=</span>[<span class="dv">16</span>, <span class="dv">18</span>, <span class="st">'hi5'</span>, <span class="st">'ohr'</span>],</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">diseases</span><span class="op">=</span>[hpv.HIV.<span class="fu">from_location</span>(<span class="st">'rwanda'</span>, <span class="va">beta_m2f</span><span class="op">=</span><span class="fl">0.0</span>, <span class="va">init_prev_data</span><span class="op">=</span><span class="fl">0.0</span>)],</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="va">interventions</span><span class="op">=</span>[hpv.hiv_incidence_import.<span class="fu">from_location</span>(<span class="st">'rwanda'</span>),  <span class="co"># v2-faithful</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>                   hpv.hiv_art.<span class="fu">from_location</span>(<span class="st">'rwanda'</span>)],              <span class="co"># coverage shortcut</span></span>
 <span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Notes:</p>
 <ul>
@@ -757,8 +771,8 @@ Important
 <li><strong>Multiscale cancer.</strong> With <code>ms_agent_ratio &gt; 1</code>, v3 grows real fine agents and tracks an <em>unbiased</em> cancer level. v2.3’s default (<code>ms_agent_ratio=10</code>) deflated cancer incidence; v3 corrects this, so absolute cancer counts can differ from an old v2.3 run.</li>
 <li><strong>Demographics.</strong> Age-specific migration pins the age pyramid to the target population trajectory each year; small immigration/emigration flows appear in <code>results.agemigration</code> that v2 did not report separately.</li>
 <li><strong>Population scaling.</strong> v2 auto-scaled <code>n_agents</code> up to the location’s national population. v3’s <code>total_pop</code> defaults to <code>n_agents</code> (population scale factor 1), so absolute counts (cancers, deaths) are in simulated-agent units unless you pass <code>total_pop</code>. Note <code>people.scale</code> is only the <em>multiscale</em> weight (<code>1/ms_agent_ratio</code> for spawned fine agents) — it is distinct from the population scale factor. Built-in <code>sim.results.*</code> already apply both; a custom probe that sums over agents must weight by <code>people.scale</code> (never a raw <code>.sum()</code> at <code>ms_agent_ratio &gt; 1</code>) and, for absolute counts, by the population scale factor.</li>
-<li><strong>Measuring prevalence under multiscale — mind the metric.</strong> Two obvious choices are both wrong in different setups. <code>hpv.n_infected / n_alive</code> is <strong>ms-dependent</strong>: the numerator is scale-weighted but the top-level <code>n_alive</code> result is a <em>plain</em> agent count, so spawned fine agents pad the denominator (e.g.&nbsp;one country read 0.107 at <code>ms=3</code> but 0.049 at <code>ms=100</code>). And <code>hpv.prevalence</code> is <strong><code>total_pop</code>-scaled</strong> — a proper 0–1 fraction only when <code>total_pop = n_agents</code>; if you set <code>total_pop</code> to a national population it comes back ≫ 1. The robust, ms- and <code>total_pop</code>-invariant prevalence is the <strong>non-fine (level0) infected fraction</strong>: infected-and-alive agents with <code>~people.fine</code>, over alive <code>~people.fine</code> agents.</li>
-<li><strong>Annual / age-standardized incidence.</strong> <code>hpv.AgeResults</code> accumulates <code>cancer_incidence</code> / <code>cin_incidence</code> across the sub-steps of each calendar year (v2 reports annually). A sim ending <code>stop=YYYY</code> leaves the final year with a single <code>dt</code>-tick, so its last-year incidence is under-counted ~<code>1/dt</code>. When comparing annual or age-standardized rates against v2, run <code>stop=YYYY+1</code> and use fully-covered calendar years.</li>
+<li><strong>Measuring prevalence under multiscale.</strong> <code>all_hpv.prevalence</code> is a 0–1 fraction, the same as <code>all_hpv.infected / alive</code>: every count, <code>alive</code> included, is weighted by each agent’s scale, so neither depends on <code>ms_agent_ratio</code> or <code>total_pop</code>. (In v3, <code>alive</code> was a plain agent count, which made the ratio depend on <code>ms_agent_ratio</code>.)</li>
+<li><strong>Annual / age-standardized incidence.</strong> <a href="./api/analyzers.html#hpvsim.analyzers.by_age" title="0"><code>hpv.by_age</code></a> accumulates <code>cancer_incidence</code> / <code>cin_incidence</code> across the sub-steps of each calendar year (v2 reports annually). A sim ending <code>stop=YYYY</code> leaves the final year with a single <code>dt</code>-tick, so its last-year incidence is under-counted ~<code>1/dt</code>. When comparing annual or age-standardized rates against v2, run <code>stop=YYYY+1</code> and use fully-covered calendar years.</li>
 </ul>
 </section>
 <section id="recalibrating-a-ported-v2-calibration" class="level2">
@@ -766,17 +780,17 @@ Important
 <p>A v2 calibration will <strong>not</strong> reproduce its outputs by re-running on v3 — expect to recalibrate, not just port parameters. Two changes break the transfer (both detailed above): multiscale cancer is now unbiased, so a v2.3 fit (default <code>ms_agent_ratio=10</code>, which deflated cancer) tends to <strong>over-predict</strong> cancer on v3; and partnership formation is now dt-correct (the v2.2.x→v2.3 dt-fix removed a ~<code>1/dt</code> inflation), so a v2.2.x network tends to <strong>under-predict</strong> transmission — a sparse, marital-dominated one can fall below R=1 and collapse.</p>
 <p>Choosing the lever:</p>
 <ul>
-<li><strong>Cancer level → <code>transform_prob</code></strong> (the CIN→cancer transition in <code>cancer_fn</code>), which is roughly <em>linear</em> in ASR. <code>beta</code> is a poor lever here: prevalence saturates, so ASR is nearly insensitive to it — a flat <code>beta</code> sweep means you’re on the wrong knob.</li>
+<li><strong>Cancer level → <code>transform_prob</code></strong> (the CIN→cancer transition in <code>cancer_fn</code>), which is roughly <em>linear</em> in ASR. In HPVsim 3.4, <code>sim.fit()</code> cannot fit it, since it is inside a dict parameter; sweep it by hand. <code>beta</code> is a poor lever here: prevalence saturates, so ASR is nearly insensitive to it — a flat <code>beta</code> sweep means you’re on the wrong knob.</li>
 <li><strong>Prevalence / transmission → the network</strong> (participation + concurrency). <code>beta</code> cannot rescue a network already below R=1. A collapsing epidemic (prevalence → 0) is almost always the network: first annualize <code>layer_probs</code>/<code>cross_layer</code> (see “Sexual network”), then raise casual formation.</li>
 <li><strong>The right casual lever depends on the <em>age</em> of casual partnerships</strong> — restoring formation only helps if the partnerships land at HPV-transmitting prime ages (~15–40). If casual <code>layer_probs</code> peak at prime ages, raise concurrency (<code>cross_layer</code>); if they’re concentrated at older ages (a common calibration artifact), concurrency just adds non-transmitting old-age partnerships — raise prime-age <code>layer_probs['c']</code> (15–40 bins) directly. Diagnose from the median age of casual edges.</li>
 <li><strong>Compare against a matching-convention baseline</strong> — patched v2.3.1 for cancer-level, original v2.2.x for whether a network target is recoverable (the multiscale-CIN-regate patch is cancer-side only). And v3 is never bit-identical to v2 (different RNG) — compare on intervals/trends, never exact values.</li>
 </ul>
-<p><strong>Calibration API.</strong> v3 uses Starsim’s <a href="https://docs.starsim.org/api/calibration.html#starsim.calibration.Calibration" title="0"><code>ss.Calibration</code></a> (via <a href="./api/calibration.html#hpvsim.calibration.Calibration" title="0"><code>hpv.Calibration</code></a>): <code>calib_pars</code> are <code>{name: {low, high, guess, suggest_type}}</code> specs (the <code>build_fn</code> receives each as <code>{'value': …}</code>); targets go through <code>data=</code> (per-key t-indexed frames, <code>AgeResults</code> keys only, type-distribution keys compare <em>raw counts</em>) or a custom <code>eval_fn</code>. Results live in <code>calib.df</code> / <code>calib.best_pars</code>. The v2 <code>analyzer_results</code> / <code>sim_results</code> / <code>target_data</code> attributes and per-trial sim storage are gone — re-run selected parameter sets to draw uncertainty bands.</p>
+<p><strong>Calibration API.</strong> HPVsim 3.4 uses Starsim’s <code>sim.fit()</code>: the parameters to fit are given with bounds, as <a href="https://docs.starsim.org/api/internals.expressions.html#starsim.internals.expressions.par" title="0"><code>ss.par(value, bounds=[low, high])</code></a>, through <a href="./api/sim.html#hpvsim.sim.Sim" title="0"><code>hpv.Sim(pars=...)</code></a> (e.g.&nbsp;<code>pars=dict(beta=ss.par(0.25, bounds=[0.15, 0.35]))</code>), and the targets through <a href="./api/sim.html#hpvsim.sim.Sim" title="0"><code>hpv.Sim(data=...)</code></a>; then <code>fit = sim.fit(loss=hpv.calibration.gof, method=ss.fitting.method('optuna', n_trials=200))</code>. A parameter inside a dict parameter can be fitted too, by its dotted name (e.g.&nbsp;<code>cancer_fn.transform_prob</code>). Results live in <code>fit.pars</code> / <code>fit.trials</code>, and <code>fit.project()</code> re-runs the fitted model to draw uncertainty bands. The v2 <code>analyzer_results</code> / <code>sim_results</code> / <code>target_data</code> attributes and per-trial sim storage are gone.</p>
 </section>
 <section id="known-issues-and-tips" class="level2">
 <h2 class="anchored" data-anchor-id="known-issues-and-tips">Known issues and tips</h2>
 <ul>
-<li><strong>Guard multi-worker calibration/parallel with <code>if __name__ == '__main__':</code> (Windows).</strong> <code>hpv.Calibration(...).calibrate()</code> with <code>n_workers &gt; 1</code> (and any <a href="https://docs.starsim.org/api/run.html#starsim.run.MultiSim" title="0"><code>ss.MultiSim</code></a> / <a href="https://docs.sciris.org/api/sc_parallel.html#sciris.sc_parallel.parallelize" title="0"><code>sc.parallelize</code></a>) uses process <em>spawn</em> on Windows, so each worker re-imports your driver module. Without the <a href="https://docs.python.org/3/library/__main__.html#module-__main__" title="1"><code>__main__</code></a> guard the workers re-launch the calibration recursively, spawning ever more processes until the CPU is saturated. Also budget ~a two-minute numba warmup per fresh worker process.</li>
+<li><strong>Guard multi-worker calibration/parallel with <code>if __name__ == '__main__':</code> (Windows).</strong> <code>sim.fit(method=ss.fitting.method('optuna', workers=4))</code> (and any <a href="https://docs.starsim.org/api/run.html#starsim.run.MultiSim" title="0"><code>ss.MultiSim</code></a> / <a href="https://docs.starsim.org/api/run.html#starsim.run.parallel" title="0"><code>ss.parallel</code></a>) uses process <em>spawn</em> on Windows, so each worker re-imports your driver module. Without the <a href="https://docs.python.org/3/library/__main__.html#module-__main__" title="1"><code>__main__</code></a> guard the workers re-launch the calibration recursively, spawning ever more processes until the CPU is saturated. Also budget ~a two-minute numba warmup per fresh worker process.</li>
 <li><strong>Windows console encoding.</strong> HPVsim prints a <code>⚙</code> glyph on startup that can crash redirected stdout under the default <code>cp1252</code> codepage. Set <code>PYTHONIOENCODING=utf-8</code> when piping output to a file.</li>
 <li>A harmless <code>RuntimeWarning: divide by zero encountered in log</code> is emitted when a network probability entry equals exactly <code>1.0</code>; it does not affect results.</li>
 </ul>
@@ -787,7 +801,7 @@ Important
 <ul>
 <li><strong>Waning immunity</strong> — never used in published analyses. One consequence to expect: v3’s clearance-conferred immunity is partial and non-waning, so HPV prevalence <em>rises</em> with age rather than plateauing/declining. A v2 calibration targeting a flat/declining prevalence-by-age profile may not be reproducible on v3 by parameter tuning alone (confirmed: <code>sero_prob</code>/<code>imm_init</code> shift the level but not the rising age-shape).</li>
 <li><strong><code>EventSchedule</code></strong> — rarely used.</li>
-<li><strong>Custom <code>settings.py</code></strong> — superseded by <code>ss.options</code>.</li>
+<li><strong>Custom <code>settings.py</code></strong> — superseded by <a href="https://docs.starsim.org/api/settings.html#starsim.settings.options" title="0"><code>ss.options</code></a>.</li>
 </ul>
 
 
@@ -798,15 +812,50 @@ Important
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
-      const a = window.document.createElement('a');
-      a.classList.add('top-right');
-      a.classList.add('quarto-color-scheme-toggle');
-      a.href = "";
-      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
       const i = window.document.createElement("i");
       i.classList.add('bi');
-      a.appendChild(i);
-      window.document.body.appendChild(a);
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
     }
     setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
@@ -881,11 +930,34 @@ Important
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
         var filterRegex = new RegExp('/' + window.location.host + '/');
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var opensNewContext = (link) => {
+        var target = (link.getAttribute("target") || "").toLowerCase();
+        return target !== "" && !["_self", "_parent", "_top"].includes(target);
+      }
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -894,8 +966,72 @@ Important
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+        if (opensNewContext(link)) {
+          describeNewWindow(link);
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -909,6 +1045,7 @@ Important
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1071,44 +1208,54 @@ Important
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1207,7 +1354,10 @@ Important
     }
   });
   </script>
-<nav class="page-navigation">
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
       <a href="./whats-new.html" class="pagination-link" aria-label="**What's new**">
         <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><strong>What’s new</strong></span>
@@ -1226,7 +1376,7 @@ Important
       &nbsp;
     </div>   
     <div class="nav-footer-center">
-<p>Docs built for HPVsim v3.2.0 (2026-09-19).<br>© 2020–2026, Gates Foundation. All rights reserved. <a href="https://www.gatesfoundation.org/Privacy-and-Cookies-Notice">Privacy and Cookies Notice</a> | <a href="https://www.gatesfoundation.org/Terms-of-Use">Terms of Use</a></p>
+<p>Docs built for HPVsim v3.4.0 (2026-12-10).<br>© 2020–2026, Gates Foundation. All rights reserved. <a href="https://www.gatesfoundation.org/Privacy-and-Cookies-Notice">Privacy and Cookies Notice</a> | <a href="https://www.gatesfoundation.org/Terms-of-Use">Terms of Use</a></p>
 <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/starsimhub/hpvsim/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
       <ul class="footer-items list-unstyled">
