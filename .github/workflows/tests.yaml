@@ -1,38 +1,43 @@
-name: HPVsim CI tests
+# --- Settings for this repo. The rest of this file is the same in every Starsim model, so change it in all of them or none
+name: HPVsim tests
+env:
+  PYTHON: "3.13"
+  INSTALL: pip install -e ".[hiv]" -r tests/requirements.txt # [hiv] pulls in STIsim, which test_hiv.py needs
+  TESTS: cd tests && pytest test_*.py -n auto --durations=0 --junitxml=test-results.xml # Run from the repo root; write the results to tests/test-results.xml
+# --- End of settings
+
 on:
-  workflow_call:
-  workflow_dispatch:
+  push:
+    branches: [main]
   pull_request:
   schedule:
-    - cron: "0 0 * * *"
+    - cron: "0 0 * * *" # Every night at midnight UTC, on main
+  workflow_dispatch:
+
+concurrency: # A new push to a PR cancels its earlier run; runs on main all finish, since a release needs them to pass
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  install_and_test:
+  tests:
+    name: Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    strategy:
-      fail-fast: false
-      max-parallel: 8
-      matrix:
-        python-version: [ '3.13' ]
-    name: Install and test
+    timeout-minutes: 15
     steps:
-      - name: Checkout sources
-        uses: actions/checkout@v2
-      - uses: actions/setup-python@master
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
-          python-version: ${{ matrix.python-version }}
-          architecture: x64
-      - name: Install HPVsim
-        run:  pip install -e ".[hiv]" # [hiv] pulls in stisim, which test_hiv.py needs
-      - name: Install tests
-        working-directory: ./tests
-        run: pip install -r requirements.txt
-      - name: Run all tests
-        working-directory: ./tests
-        run: pytest test_*.py -n auto --durations=0 --junitxml=test-results.xml # Run actual tests
-      - name: Publish Test Report
-        uses: mikepenz/action-junit-report@v3
-        if: always() # always run even if the previous step fails
+          python-version: ${{ env.PYTHON }}
+      - name: Install
+        run: ${{ env.INSTALL }}
+      - name: Run the tests
+        env:
+          SCIRIS_BACKEND: agg # No plot windows
+        run: ${{ env.TESTS }}
+      - name: Report the results
+        uses: mikepenz/action-junit-report@v4
+        if: always()
         with:
-          report_paths: './tests/test-results.xml'
+          report_paths: tests/test-results.xml
+
+# --- Extra jobs for this repo (none). Anything below this line is ignored when checking the file against the others

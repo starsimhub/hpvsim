@@ -138,7 +138,7 @@ format:
     highlight-style: github
 
 filters:
-  - machow/interlinks
+  - interlinks
 
 interlinks:
   fast: false

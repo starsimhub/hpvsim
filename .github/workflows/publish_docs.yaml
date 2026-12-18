@@ -1,0 +1,47 @@
+# --- Settings for this repo. The rest of this file is the same in every Starsim model, so change it in all of them or none
+name: Publish HPVsim docs
+env:
+  PYTHON: "3.13"
+  PACKAGE: hpvsim # Import name, imported once before rendering so font caches etc. don't end up in notebook output
+  INSTALL: pip install -e . -r docs/requirements.txt # Install the package and what the docs need
+# --- End of settings
+
+# Publishes the docs to gh-pages on every merge to main, so problems show up before a release. test_docs.yaml builds them for PRs.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write # To push to gh-pages
+
+concurrency:
+  group: gh-pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON }}
+      - name: Install
+        run: ${{ env.INSTALL }}
+      - name: Import the package once
+        run: python -c "import $PACKAGE"
+      - uses: sciris/quarto-cli/.github/actions/setup@main # Sciris's Quarto, which renders in parallel (--jobs), as Starsim's docs do
+      - name: Add quartopydoc's Quarto extensions (interlinks, authorship)
+        working-directory: docs
+        run: quarto add sciris/quartopydoc --no-prompt
+      - name: Build and publish the docs
+        working-directory: docs
+        run: |
+          git config --global user.name "github-actions"
+          git config --global user.email "github-actions@users.noreply.github.com"
+          ./publish
+
+# --- Extra jobs for this repo (none). Anything below this line is ignored when checking the file against the others
